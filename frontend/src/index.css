@@ -1,0 +1,421 @@
+@import "tailwindcss";
+
+
+body,html, #root, .app{
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    height: 100%;
+}
+
+.app{
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+
+
+.bottom-navbar{
+    position:fixed;
+    bottom: 0;
+    width: 100%;
+    justify-content: space-around;
+    background-color: white;
+    border-top: 1px solid #ccc;
+    padding: 20px 40px;
+}
+
+.content{
+    overflow-y: auto;
+    padding: 140px 16px 80px;
+    background: #f9f9f9;
+}
+
+.report{
+    background: white;
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin: 10px 2px;
+}
+
+.card-container{
+    margin: 2px 2px;
+}
+
+.report h2{
+    margin-top: 30px;
+    font-size: 1.5rem;
+}
+
+.subtitle{
+    color: #555;
+    margin-top: 20px;
+}
+
+.video-wrapper{
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    max-width: 100%;
+    margin-bottom: 20px;
+}
+
+.video-wrapper video{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+
+
+.services-required{
+    padding: 16px;
+    
+}
+
+.inspection-summary{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+}
+
+@media(min-width:768px){
+    .inspection-summary{
+        display: flex;
+        flex-direction: row;
+        justify-content: space-around;
+    }
+}
+
+.link{
+    color: #0071e3;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.status-alert{
+    display: flex;
+    align-items: center;
+    margin-top: 16px;
+}
+
+.failed-icon{
+    background: red;
+    color:white;
+    font-weight: bold;
+    font-size: 28px;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-right: 12px;
+}
+
+.cautioned-icon{
+    background: #e59100;
+    color:white;
+    font-weight: bold;
+    font-size: 28px;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-right: 12px;
+}
+
+.passed-icon{
+    background: #298c20;
+    color:white;
+    font-weight: bold;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-right: 12px;
+}
+
+
+
+.checksquare{
+    color: green;
+}
+
+.flex-container{
+    display: flex;
+    justify-content: space-between;
+}
+
+.items-center{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+
+
+.status{
+    margin: 0;
+    font-weight: bold;
+}
+
+.urgent{
+    margin: 0;
+    color: red;
+}
+
+.passed{
+    margin: 0;
+    color: #298c20;
+}
+
+.cautioned{
+    margin: 0;
+    color:#e59100 ;
+    
+}
+
+
+.call-button, .view-button{
+  display: flex;
+    padding: 12px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.call-button{
+    background-color: white;
+    border:1px solid #ccc;
+}
+
+.estimate-button, .overall-report-btn{
+    background-color: white;
+    border:1px solid #ccc;
+    margin-bottom: 20px;
+    font-size: 20px;
+    padding: 12px 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+
+.phone-icon{
+    margin-right: 8px;
+}
+
+.view-button{
+    background-color: black;
+    color: white;
+}
+
+
+/* Dialog overlay */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+  }
+  
+  /* Dialog box */
+  .dialog-box {
+    background: #f4f4f4;
+    border-radius: none;
+    padding: 20px;
+    width: 100%;
+    max-width: 1000px;
+    max-height: 70vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    position: relative;
+  }
+  
+  .dialog-box::-webkit-scrollbar-button{
+    display:none;
+  }
+  
+  /* Dialog header */
+  .dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  
+  .dialog-header h2 {
+    font-size: 22px;
+    font-weight: bold;
+  }
+  
+  .close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+  }
+  
+  /* Cards */
+  .card {
+    background: white;
+    padding: 16px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  }
+  
+  .card h3 {
+    margin-bottom: 8px;
+    font-weight: bold;
+  }
+  
+  .card p {
+    margin: 8px 0;
+    font-size: 14px;
+  }
+  
+  /* Open button */
+  .open-btn {
+    padding: 10px 18px;
+    font-size: 16px;
+    border: none;
+    background-color: #333;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  
+  .inspection-result{
+    display: flex;
+    justify-content: start;
+  }
+
+  .checklist-container, .tread-container {
+  font-family: 'Arial', sans-serif;
+}
+
+.checklist-container h2 {
+  font-size: 1.3rem;
+  font-weight: bold;
+  margin-bottom: 0.2rem;
+}
+
+.checklist-container hr {
+  border: none;
+  border-top: 2px solid #222;
+  margin-bottom: 1rem;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1.2rem;
+}
+
+.check-icon {
+  color: green;
+  font-size: 1.3rem;
+  margin-top: 3px;
+}
+
+.item-text .main-text {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.item-text .status-text {
+  font-size: 0.85rem;
+  color: #ccc;
+}
+
+.tread-container h2 {
+  font-weight: bold;
+  font-size: 1.3rem;
+  margin-bottom: 0.3rem;
+}
+
+.tread-container hr {
+  border: none;
+  border-top: 2px solid #222;
+  margin-bottom: 1rem;
+}
+
+.tread-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 1.2rem;
+  position: relative;
+}
+
+.icon {
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.failed-icon {
+  color: #e54b4b;
+}
+
+.passed-icon {
+  color: #3a8c3a;
+}
+
+.label {
+  flex-grow: 1;
+  font-weight: 500;
+  font-size: 1rem;
+}
+
+.value-input {
+  width: 40px;
+  border: none;
+  border-bottom: 1.5px solid #999;
+  background: transparent;
+  text-align: center;
+  font-size: 1rem;
+  margin-right: 1rem;
+  color: #000;
+  outline: none;
+}
+
+.value-input:focus {
+  border-color: #333;
+}
+
+.status-text {
+  font-size: 0.85rem;
+  color: #ccc;
+  user-select: none;
+  width: 55px;
+  text-align: left;
+}
+
+.status-text.passed {
+  color: #ccc;
+}
+
+.status-text.failed {
+  color: #ccc;
+}
+
