@@ -15,6 +15,7 @@ import { useContext } from 'react'
 import { AdminContext } from './context/AdminContext'
 import { UserContext } from './context/UserContext'
 import AddClient from './pages/user/AddClient'
+import Clients from './pages/user/Clients'
 
 const App = () => {
 
@@ -43,7 +44,8 @@ const App = () => {
           <Route path='/add-client' element={<AddClient/>} />
           <Route path='/add-car' element={<AddCar />} />
           <Route path='/do-inspection' element={<Inspection />} />
-          <Route path='/add-quotation' element={<Quotation />} />
+          <Route path='/quotations' element={<Quotation />} />
+          <Route path='/clients' element={<Clients />} />
         </Routes>
       </div>
     </div>

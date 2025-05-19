@@ -50,7 +50,7 @@ const AddUser = () => {
 
   return (
     
-      <div className="ml-6 mt-6 w-full max-w-3xl bg-white shadow-lg rounded-2xl p-8 space-y-6">
+      <div className="bg-white px-8 py-8 border rounded w-full max-w-2xl mx-auto m-5 ">
         <h2 className="text-2xl font-bold text-center text-gray-800">Add New User</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Name Field */}

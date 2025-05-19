@@ -1,10 +1,15 @@
-import { loginUser } from "../controllers/userController.js"
+import { addCar, addClient, loginUser, getClients, getCars, deleteClient } from "../controllers/userController.js"
 import express from 'express'
 
 
 const userRouter = express.Router()
 
 userRouter.post('/login',loginUser);
+userRouter.post('/add-client', addClient)
+userRouter.post('/add-car', addCar)
+userRouter.get('/get-clients', getClients)
+userRouter.get('/get-cars', getCars)
+userRouter.delete('/delete-client/:id', deleteClient);
 
 
 

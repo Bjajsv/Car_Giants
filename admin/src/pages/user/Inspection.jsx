@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+// First 24 inspection labels
 const radioItems = [
   'Bulbs and lights',
   'Windshield Washer Spray / Wiper Operation / Wiper Blades / Including Rear (if applicable)',
@@ -27,23 +28,14 @@ const radioItems = [
   'Inspect Nuts and Bolts on Body Chassis'
 ];
 
-
+// Last 15 text input labels
 const textFields = [
-  'LF',
-  'RF',
-  'LR',
-  'RR',
-  'Spare tire (if applicable)',
-  'LF/RF Tire Pressure',
-  'R/RR Tire Pressure',
-  'LF (Abnormal Wear Pattern)',
-  'RF (Abnormal Wear Pattern)',
-  'LR (Abnormal Wear Pattern)',
-  'RR (Abnormal Wear Pattern)',
-  'LF Brake Lining (mm)',
-  'RF Brake Lining (mm)',
-  'LR Brake Lining (mm)',
-  'RR Brake Lining (mm)'
+  'LF', 'RF', 'LR', 'RR', 'Spare tire (if applicable)',
+  'LF/RF Tire Pressure', 'R/RR Tire Pressure',
+  'LF (Abnormal Wear Pattern)', 'RF (Abnormal Wear Pattern)',
+  'LR (Abnormal Wear Pattern)', 'RR (Abnormal Wear Pattern)',
+  'LF Brake Lining (mm)', 'RF Brake Lining (mm)',
+  'LR Brake Lining (mm)', 'RR Brake Lining (mm)'
 ];
 
 const Inspection = () => {
@@ -69,10 +61,10 @@ const Inspection = () => {
   };
 
   const renderRadios = (label, idx) => (
-    <div key={idx} className="flex flex-col mb-4">
-      <span className="text-gray-700">{label}</span>
-      <div className="flex space-x-6 mt-1">
-        <label className="inline-flex items-center">
+    <div key={idx} className="flex flex-col mb-4 w-full">
+      <span className="text-gray-700 mb-1">{label}</span>
+      <div className="flex flex-col sm:flex-row sm:space-x-6">
+        <label className="inline-flex items-center mb-2 sm:mb-0">
           <input
             type="radio"
             name={`radio-${idx}`}
@@ -99,109 +91,110 @@ const Inspection = () => {
   );
 
   return (
-    <form onSubmit={handleSubmit} className="m-5 w-full max-w-4xl mx-auto">
-      <h2 className="mb-4 text-2xl font-semibold">  Do Inspection</h2>
-      <div className="bg-white p-6 border rounded max-h-[70vh] overflow-y-auto space-y-6">
+    <form onSubmit={handleSubmit} className="mx-4 sm:mx-auto sm:max-w-4xl">
+      <h2 className="mb-4 text-2xl font-semibold text-center">Do Inspection</h2>
+      <div className="bg-white p-4 sm:p-6 border rounded max-h-[80vh] overflow-y-auto space-y-6">
+
         {/* Interior/Exterior Section */}
-        <div>
-          <h3 className="underline text-lg font-medium mb-4"> Interior/Exterior</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section>
+          <h3 className="underline text-lg font-medium mb-3 px-1">Interior/Exterior</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {radioItems.slice(0, 9).map((label, idx) => renderRadios(label, idx))}
           </div>
-        </div>
+        </section>
 
         {/* Battery Performance Section */}
-        <div>
-          <h3 className="underline text-lg font-medium mb-4">Battery Performance</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section>
+          <h3 className="underline text-lg font-medium mb-3 px-1">Battery Performance</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {radioItems.slice(9, 11).map((label, i) => renderRadios(label, i + 9))}
           </div>
-        </div>
+        </section>
 
         {/* Under Hood Section */}
-        <div>
-          <h3 className="underline text-lg font-medium mb-4">Under Hood</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section>
+          <h3 className="underline text-lg font-medium mb-3 px-1"> Under Hood</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {radioItems.slice(11, 16).map((label, i) => renderRadios(label, i + 11))}
           </div>
-        </div>
+        </section>
 
         {/* Under Vehicle Section */}
-        <div>
-          <h3 className="underline text-lg font-medium mb-4">Under Vehicle</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section>
+          <h3 className="underline text-lg font-medium mb-3 px-1"> Under Vehicle</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {radioItems.slice(16, 24).map((label, i) => renderRadios(label, i + 16))}
           </div>
-        </div>
+        </section>
 
         {/* Text inputs with sections */}
-        <div>
-          <h3 className="underline text-lg font-medium mb-4">Tread Depth (measured in 1/32"')</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section>
+          <h3 className="underline text-lg font-medium mb-3 px-1">Tread Depth (measured in 1/32&quot;')</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {textFields.slice(0, 5).map((label, idx) => (
-              <div key={idx} className="flex flex-col mb-4">
-                <label className="text-gray-700 mb-1">{label}</label>
+              <div key={idx} className="flex flex-col mb-4 w-full">
+                <label className="text-gray-700 mb-1 px-1">{label}</label>
                 <input
                   type="text"
                   value={texts[idx]}
                   onChange={(e) => handleTextChange(idx, e)}
-                  className="border rounded px-3 py-2"
+                  className="border rounded px-3 py-2 w-full"
                   placeholder={label}
                 />
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        <div>
-          <h3 className="underline text-lg font-medium mb-4">Abnormal Wear Pattern of Tires</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section>
+          <h3 className="underline text-lg font-medium mb-3 px-1">Abnormal Wear Pattern of Tires</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {textFields.slice(5, 11).map((label, i) => (
-              <div key={i + 5} className="flex flex-col mb-4">
-                <label className="text-gray-700 mb-1">{label}</label>
+              <div key={i + 5} className="flex flex-col mb-4 w-full">
+                <label className="text-gray-700 mb-1 px-1">{label}</label>
                 <input
                   type="text"
                   value={texts[i + 5]}
                   onChange={(e) => handleTextChange(i + 5, e)}
-                  className="border rounded px-3 py-2"
+                  className="border rounded px-3 py-2 w-full"
                   placeholder={label}
                 />
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        <div>
-          <h3 className="underline text-lg font-medium mb-4">Check Brake Linings (measured in millimeters)</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section>
+          <h3 className="underline text-lg font-medium mb-3 px-1"> Check Brake Linings (measured in millimeters)</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {textFields.slice(11).map((label, i) => (
-              <div key={i + 11} className="flex flex-col mb-4">
-                <label className="text-gray-700 mb-1">{label}</label>
+              <div key={i + 11} className="flex flex-col mb-4 w-full">
+                <label className="text-gray-700 mb-1 px-1">{label}</label>
                 <input
                   type="text"
                   value={texts[i + 11]}
                   onChange={(e) => handleTextChange(i + 11, e)}
-                  className="border rounded px-3 py-2"
+                  className="border rounded px-3 py-2 w-full"
                   placeholder={label}
                 />
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
         {/* Video upload */}
-        <div>
-          <label className="block mb-2 text-gray-700">Upload Video</label>
+        <div className="flex flex-col mb-4 px-1">
+          <label className="text-gray-700 mb-1">Upload Video</label>
           <input
             type="file"
             accept="video/*"
             onChange={(e) => setVideoFile(e.target.files[0])}
-            className="block"
+            className="w-full"
           />
           {videoFile && <p className="mt-2 text-sm text-gray-600">Selected: {videoFile.name}</p>}
         </div>
 
-        <button type="submit" className="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded">
+        <button type="submit" className="w-full sm:w-auto mt-6 bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded">
           Submit Inspection
         </button>
       </div>
@@ -210,4 +203,4 @@ const Inspection = () => {
 }
 
 
- export default Inspection
+export default Inspection
