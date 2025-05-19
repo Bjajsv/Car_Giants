@@ -133,11 +133,11 @@ const addCar = async (req, res) => {
 const getClients = async (req, res) => {
 
     try {
-        const clients = await clientModel.find({},'_id name email phone').sort({createdAt:-1});
-        res.json({success:true,clients})
+        const clients = await clientModel.find({}, '_id name email phone').sort({ createdAt: -1 });
+        res.json({ success: true, clients })
     } catch (error) {
         console.log(error);
-        res.json({success:false, message:error.message})
+        res.json({ success: false, message: error.message })
     }
 }
 
@@ -148,15 +148,15 @@ const deleteClient = async (req, res) => {
     try {
         const clientId = req.params.id;
         const client = await clientModel.findByIdAndDelete(clientId);
-        if(!client){
-            return res.json({success:false, message:'Client not found'})
+        if (!client) {
+            return res.json({ success: false, message: 'Client not found' })
         }
 
-        return res.json({success:true, message:'Client deleted successfully', client})
-        
+        return res.json({ success: true, message: 'Client deleted successfully', client })
+
     } catch (error) {
         console.log(error);
-        res.json({success:false, message:error.message})
+        res.json({ success: false, message: error.message })
     }
 }
 
@@ -165,16 +165,141 @@ const deleteClient = async (req, res) => {
 const getCars = async (req, res) => {
 
     try {
-        const cars = await carModel.find({},{_id:0}).sort({createdAt:-1});
-        res.json({success:true,cars})
+        const cars = await carModel.find({}, { _id: 0 }).populate('owner','name').sort({ createdAt: -1 });
+        res.json({ success: true, cars })
     } catch (error) {
         console.log(error);
-        res.json({success:false, message:error.message})
+        res.json({ success: false, message: error.message })
     }
+}
+
+//API for adding inspection
+
+const addInspection = async (req, res) => {
+
+    try {
+
+        const { 
+            car,
+            inspectionVideo,
+            inspection1,
+            inspection2,
+            inspection3,
+            inspection4,
+            inspection5,
+            inspection6,
+            inspection7,
+            inspection8,
+            inspection9,
+            inspection10,
+            inspection11,
+            inspection12,
+            inspection13,
+            inspection14,
+            inspection15,
+            inspection16,
+            inspection17,
+            inspection18,
+            inspection19,
+            inspection20,
+            inspection21,
+            inspection22,
+            inspection23,
+            inspection24,
+            inspection25,
+            inspection26,
+            inspection27,
+            inspection28,
+            inspection29,
+            inspection30,
+            inspection31,
+            inspection32,
+            inspection33,
+            inspection34,
+            inspection35,
+            inspection36,
+            inspection37,
+            inspection38,
+            inspection39
+        } = req.body;
+
+        //checking for all data to add inspection
+        if (!car || !inspectionVideo || !inspection1 || !inspection2 || !inspection3 ||!inspection4 || !inspection5 || !inspection6 || !inspection7 ||!inspection8 || !inspection9 || !inspection10 || !inspection11 ||!inspection12 || !inspection13 || !inspection14 || !inspection15 ||!inspection16 || !inspection17 || !inspection18 || !inspection19 ||!inspection20 || !inspection21 || !inspection22 || !inspection23 ||!inspection24 || !inspection25 || !inspection26 || !inspection27 ||!inspection28 || !inspection29 || !inspection30 ||!inspection31 || !inspection32 || !inspection33 || !inspection34 ||!inspection35 || !inspection36 || !inspection37 || !inspection38 ||!inspection39 ) {
+            return res.json({ success: false, message: "Missing details" })
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(owner)) {
+            return res.status(400).json({ success: false, message: 'Invalid client ID format' });
+        }
+        const carExists = await carModel.findById(car);
+        if (!carExists) {
+            return res.status(404).json({ success: false, message: 'Car not found' });
+        }
+
+
+        const inspectionData = {
+             car,
+            inspectionVideo,
+            inspection1,
+            inspection2,
+            inspection3,
+            inspection4,
+            inspection5,
+            inspection6,
+            inspection7,
+            inspection8,
+            inspection9,
+            inspection10,
+            inspection11,
+            inspection12,
+            inspection13,
+            inspection14,
+            inspection15,
+            inspection16,
+            inspection17,
+            inspection18,
+            inspection19,
+            inspection20,
+            inspection21,
+            inspection22,
+            inspection23,
+            inspection24,
+            inspection25,
+            inspection26,
+            inspection27,
+            inspection28,
+            inspection29,
+            inspection30,
+            inspection31,
+            inspection32,
+            inspection33,
+            inspection34,
+            inspection35,
+            inspection36,
+            inspection37,
+            inspection38,
+            inspection39
+            
+        }
+
+
+        const newInspection = new inspectionModel(inspectionData);
+        await newInspection.save()
+
+        res.json({ success: true, message: "Inspection added successfully" })
+
+
+
+    } catch (error) {
+        console.log(error);
+        res.json({ success: false, message: error.message })
+    }
+
 }
 
 
 
 
 
-export { loginUser, addClient, addCar, getClients, getCars, deleteClient }
+
+export { loginUser, addClient, addCar, getClients, getCars, deleteClient, addInspection }

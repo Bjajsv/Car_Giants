@@ -1,4 +1,4 @@
-import { addCar, addClient, loginUser, getClients, getCars, deleteClient } from "../controllers/userController.js"
+import { addCar, addClient, loginUser, getClients, getCars, deleteClient, addInspection } from "../controllers/userController.js"
 import express from 'express'
 
 
@@ -10,6 +10,7 @@ userRouter.post('/add-car', addCar)
 userRouter.get('/get-clients', getClients)
 userRouter.get('/get-cars', getCars)
 userRouter.delete('/delete-client/:id', deleteClient);
+userRouter.post('/add-inspection', addInspection);
 
 
 

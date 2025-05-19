@@ -6,6 +6,6 @@ const clientSchema = new mongoose.Schema({
     phone:{type:String, required:true, unique:true},
 }, {timestamps:true,  minimize:false})
 
-const clientModel =mongoose.models.client || mongoose.model('client', clientSchema);
+const clientModel = mongoose.models.client || mongoose.model('client', clientSchema);
 
 export default clientModel;

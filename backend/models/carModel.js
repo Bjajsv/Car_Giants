@@ -5,7 +5,7 @@ const carSchema = new mongoose.Schema({
     model: { type: String, required: true },
     year: { type: Number, required: true },
     plateNo: { type: String, required: true, unique: true },
-    owner: { type: mongoose.Schema.Types.ObjectId, ref: 'Client', required: true },
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: 'client', required: true },
 }, { timestamps: true, minimize: false })
 
 const carModel = mongoose.models.car || mongoose.model('car', carSchema);

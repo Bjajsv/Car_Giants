@@ -1,9 +1,9 @@
-import React, { useEffect, useState, useContext, useRef } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import axios from 'axios';
 import { BsThreeDotsVertical } from 'react-icons/bs';
 import { AdminContext } from '../../context/AdminContext';
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import AddClient from './AddClient';
+import { useRef } from 'react';
 
 
 const Clients = () => {
@@ -18,24 +18,7 @@ const Clients = () => {
         fetchClients();
     }, []);
 
-    const [isOpen, setIsOpen] = useState(false);
-    const dialogRef = useRef(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (dialogRef.current && !dialogRef.current.contains(event.target)) {
-                setIsOpen(false);
-            }
-        }
-
-        if (isOpen) {
-            document.addEventListener('mousedown', handleClickOutside);
-        } else {
-            document.removeEventListener('mousedown', handleClickOutside);
-        }
-
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [isOpen]);
+    
 
     const fetchClients = async () => {
         try {
@@ -79,8 +62,6 @@ const Clients = () => {
     };
 
     return (
-        <>
-
         <div className="overflow-x-auto p-4">
             <div className='flex items-center justify-between mb-4'>
                 <input
@@ -96,7 +77,7 @@ const Clients = () => {
 
                     )
                 }
-                <button onClick={() => setIsOpen(true)} className='bg-red-600 text-white text-sm px-10 py-2 rounded-full cursor-pointer'><span>+</span>Add New User</button>
+                <button className='bg-red-600 text-white text-sm px-10 py-2 rounded-full cursor-pointer'><span>+</span>Add New Client</button>
             </div>
 
             <table className="min-w-full bg-white shadow-lg border rounded text-sm">
@@ -151,14 +132,6 @@ const Clients = () => {
                 </tbody>
             </table>
         </div>
-
-        {
-            isOpen && (
-                <AddClient/>
-            )
-        }
-
-        </>
     );
 }
 
