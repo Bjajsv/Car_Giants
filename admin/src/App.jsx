@@ -41,7 +41,6 @@ const App = () => {
           {/*User Route*/}
 
           <Route path='/user-dashboard' element={<UserDashboard/>} />
-          <Route path='/add-client' element={<AddClient/>} />
           <Route path='/add-car' element={<AddCar />} />
           <Route path='/do-inspection' element={<Inspection />} />
           <Route path='/quotations' element={<Quotation />} />

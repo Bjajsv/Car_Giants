@@ -1,24 +1,40 @@
-import React, { useEffect, useState, useContext } from 'react';
+// Clients.jsx
+import React, { useEffect, useState, useContext, useRef } from 'react';
 import axios from 'axios';
 import { BsThreeDotsVertical } from 'react-icons/bs';
 import { AdminContext } from '../../context/AdminContext';
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { useRef } from 'react';
-
+import { IoClose } from 'react-icons/io5';
+import AddClient from './AddClient';
 
 const Clients = () => {
     const [clients, setClients] = useState([]);
     const [filtered, setFiltered] = useState([]);
     const [search, setSearch] = useState('');
     const [loading, setLoading] = useState('');
+    const [showAddClient, setShowAddClient] = useState(false);
     const { backendUrl, aToken } = useContext(AdminContext);
+    const modalRef = useRef();
     let searchTimeout;
 
     useEffect(() => {
         fetchClients();
     }, []);
 
-    
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (modalRef.current && !modalRef.current.contains(e.target)) {
+                setShowAddClient(false);
+            }
+        };
+
+        if (showAddClient) {
+            document.addEventListener("mousedown", handleClickOutside);
+        }
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, [showAddClient]);
 
     const fetchClients = async () => {
         try {
@@ -28,9 +44,7 @@ const Clients = () => {
                 setClients(res.data.clients);
                 setFiltered(res.data.clients);
                 setLoading(false);
-                console.log(res.data.clients)
             }
-
         } catch (error) {
             console.error('Error fetching clients:', error)
             setLoading(false);
@@ -58,27 +72,35 @@ const Clients = () => {
         const updated = [...clients];
         updated[index].status = !updated[index].status;
         setClients(updated);
-        // You can also send a PUT request to update the backend
+        // Optionally update backend
     };
 
     return (
         <div className="overflow-x-auto p-4">
             <div className='flex items-center justify-between mb-4'>
-                <input
-                    type="text"
-                    placeholder='Search by name...'
-                    value={search}
-                    onChange={handleSearch}
-                    className='border px-3 py-2 rounded w-64 shadow-sm'
-                />
-                {
-                    loading && (
-                        <AiOutlineLoading3Quarters className='animate-spin text-blue-500 ml-4' size={20} />
-
-                    )
-                }
-                <button className='bg-red-600 text-white text-sm px-10 py-2 rounded-full cursor-pointer'><span>+</span>Add New Client</button>
+                <div className='relative w-64'>
+                    <input
+                        type="text"
+                        placeholder='Search by name...'
+                        value={search}
+                        onChange={handleSearch}
+                        className='border px-3 py-2 rounded w-full shadow-sm pr-10'
+                    />
+                    {loading && (
+                        <AiOutlineLoading3Quarters
+                            className='animate-spin text-blue-500 absolute right-3 top-1/2 transform -translate-y-1/2'
+                            size={18}
+                        />
+                    )}
+                </div>
+                <button
+                    onClick={() => setShowAddClient(true)}
+                    className='bg-red-600 text-white text-sm px-10 py-2 rounded-full cursor-pointer ml-4'
+                >
+                    <span>+</span> Add New Client
+                </button>
             </div>
+
 
             <table className="min-w-full bg-white shadow-lg border rounded text-sm">
                 <thead className="bg-gray-100 text-gray-700">
@@ -120,20 +142,26 @@ const Clients = () => {
                             </td>
                         </tr>
                     ))}
-                    {
-                        !loading && filtered.length === 0 && (
-                            <tr>
-                                <td colSpan={6} className='text-center text-red-600 py-4'>
-                                    No results found
-                                </td>
-                            </tr>
-                        )
-                    }
+                    {!loading && filtered.length === 0 && (
+                        <tr>
+                            <td colSpan={6} className='text-center text-red-600 py-4'>No results found</td>
+                        </tr>
+                    )}
                 </tbody>
             </table>
+
+            {showAddClient && (
+                <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[999] p-0 md:p-4">
+                    <div ref={modalRef} className="bg-white w-full h-full overflow-y-auto shadow-xl md:max-w-2xl md:h-auto md:rounded-lg md:p-6 relative">
+                        <button onClick={() => setShowAddClient(false)} className="absolute top-4 right-4 text-gray-600 hover:text-black z-10">
+                            <IoClose size={24} />
+                        </button>
+                        <AddClient />
+                    </div>
+                </div>
+            )}
         </div>
     );
-}
+};
 
-
-export default Clients
+export default Clients;

@@ -12,7 +12,7 @@ const AddClient = () => {
   const onSubmitHandler = async (e) => {
     e.preventDefault();
     try {
-      const { data } = await axios.post(backendUrl + '/api/user/add-client', {name,email});
+      const { data } = await axios.post(backendUrl + '/api/user/add-client', {name,email,phone});
       if (data.success) {
         toast.success('Client added successfully!');
         setName('');
