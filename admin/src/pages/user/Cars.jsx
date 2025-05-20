@@ -97,7 +97,7 @@ const Cars = () => {
                     onClick={() => setShowAddCar(true)}
                     className='bg-red-600 text-white text-sm px-10 py-2 rounded-full cursor-pointer ml-4'
                 >
-                    <span className='text-xl'>+</span> Add New Car
+                    <span className='text-xl'>+</span> Add New Vehicle
                 </button>
             </div>
 

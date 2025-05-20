@@ -42,7 +42,7 @@ const inspectionSchema = new mongoose.Schema({
     inspection39: { type: String, required: true },
     car: { type: mongoose.Schema.Types.ObjectId, ref: 'car', required: true },
     inspectionVideo: { type: String, required: true },
-    user: { type: mongoose.Schema.Types.ObjectId, ref: 'user', required: true },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'user',required:true },
 }, { timestamps: true, minimize: false })
 
 const inspectionModel = mongoose.models.inspection || mongoose.model('inspection', inspectionSchema);

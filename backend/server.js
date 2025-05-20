@@ -5,7 +5,7 @@ import connectDB from './config/mongodb.js';
 import connectCloudinary from './config/cloudinary.js';
 import adminRouter from './routes/adminRoute.js';
 import userRouter from './routes/userRoute.js';
-
+import carQueryRouter from './routes/carQueryApi.js';
 //app config
 const app = express();
 const port = process.env.PORT || 5000;
@@ -22,6 +22,7 @@ app.use(cors());
 // api endpoint
 app.use('/api/admin', adminRouter) 
 app.use('/api/user', userRouter) 
+app.use('/api/car-query', carQueryRouter) 
 
 
 

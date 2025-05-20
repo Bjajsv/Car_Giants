@@ -11,41 +11,71 @@ const AddCar = () => {
   const [ownerId, setOwnerId] = useState('');
   const [allMakes, setAllMakes] = useState([]);
   const [allModels, setAllModels] = useState([]);
-  const [allYears, setAllYears] = useState([]);
   const [clients, setClients] = useState([]);
   const { backendUrl, aToken } = useContext(AdminContext);
 
+  // Fetch car makes from CarQuery API through backend proxy
   useEffect(() => {
+  const fetchMakes = async () => {
+    try {
+      const res = await axios.get(backendUrl + '/api/car-query/makes');
+      const makeList = res.data.Makes.map((m) => ({
+        name: m.make_display,
+        value: m.make_name
+      }));
+      setAllMakes(makeList);
+    } catch (error) {
+      console.error('Error fetching makes:', error);
+    }
+  };
 
-    axios.get(backendUrl + '/api/user/get-clients').then(res => {
-      setAllMakes(res.data.makes || []);
-      setAllModels(res.data.models || []);
-      setAllYears(res.data.years || []);
-    });
+  fetchMakes();
+}, []);
 
+useEffect(() => {
+  if (!make) return;
+
+  const fetchModels = async () => {
+    try {
+      const res = await axios.get(`${backendUrl}/api/car-query/models/${make}`);
+      const models = [...new Set(res.data.Models.map((m) => m.model_name))];
+      setAllModels(models);
+    } catch (error) {
+      console.error('Error fetching models:', error);
+    }
+  };
+
+  fetchModels();
+}, [make]);
+
+
+  // Fetch clients
+  useEffect(() => {
     const fetchClients = async () => {
-
       try {
         const res = await axios.get(backendUrl + '/api/user/get-clients');
         if (res.data.success) {
           setClients(res.data.clients);
-          console.log(res.data.clients)
         }
-
       } catch (error) {
-        console.error('Error fetching clients:', error)
+        console.error('Error fetching clients:', error);
       }
-
-    }
+    };
 
     fetchClients();
-
-  }, []);
+  }, [backendUrl]);
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
     try {
-      const { data } = await axios.post(backendUrl + '/api/user/add-car', { make, model, year, plateNo, owner:ownerId });
+      const { data } = await axios.post(backendUrl + '/api/user/add-car', {
+        make,
+        model,
+        year,
+        plateNo,
+        owner: ownerId
+      });
+
       if (data.success) {
         toast.success('Car added successfully!');
         setMake('');
@@ -72,62 +102,62 @@ const AddCar = () => {
             {/* Make */}
             <div className='flex-1 flex flex-col gap-1'>
               <p>Make</p>
-              <input
-                list="makes"
+              <select
                 value={make}
                 onChange={(e) => setMake(e.target.value)}
                 className='border rounded px-3 py-2'
-                placeholder='Select or type make'
                 required
-              />
-              <datalist id="makes">
-                {allMakes.map((m, i) => <option key={i} value={m} />)}
-              </datalist>
+              >
+                <option value="">Select Make</option>
+                {allMakes.map((m, i) => (
+                  <option key={i} value={m.value}>{m.name}</option>
+                ))}
+              </select>
             </div>
 
             {/* Model */}
             <div className='flex-1 flex flex-col gap-1'>
               <p>Model</p>
-              <input
-                list="models"
+              <select
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
                 className='border rounded px-3 py-2'
-                placeholder='Select or type model'
+                disabled={!make}
                 required
-              />
-              <datalist id="models">
-                {allModels.map((m, i) => <option key={i} value={m} />)}
-              </datalist>
+              >
+                <option value="">Select Model</option>
+                {allModels.map((m, i) => (
+                  <option key={i} value={m}>{m}</option>
+                ))}
+              </select>
             </div>
 
             {/* Year */}
             <div className='flex-1 flex flex-col gap-1'>
               <p>Year</p>
               <input
-                list="years"
+                type="number"
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
                 className='border rounded px-3 py-2'
-                placeholder='Select or type year'
+                placeholder='Enter year'
+                min="1900"
+                max={new Date().getFullYear()}
                 required
               />
-              <datalist id="years">
-                {allYears.map((y, i) => <option key={i} value={y} />)}
-              </datalist>
             </div>
           </div>
 
           <div className='w-full lg:flex-1 flex flex-col gap-4'>
             {/* Plate No */}
             <div className='flex-1 flex flex-col gap-1'>
-              <p>Plate Number</p>
+              <p>Number Plate</p>
               <input
                 type="text"
                 value={plateNo}
                 onChange={(e) => setPlateNo(e.target.value)}
                 className='border rounded px-3 py-2'
-                placeholder='Enter plate number'
+                placeholder='Enter  Number Plate'
                 required
               />
             </div>

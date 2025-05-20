@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { AdminContext } from '../../context/AdminContext';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { UserContext } from '../../context/UserContext';
 
 const radioItems = [
   'Bulbs and lights',
@@ -46,6 +47,7 @@ const Inspection = () => {
   const [selectedCarId, setSelectedCarId] = useState('');
   const [cars, setCars] = useState([]);
   const { backendUrl, aToken } = useContext(AdminContext);
+  const { dToken } = useContext(UserContext);
 
    useEffect(() => {
           fetchCars();
@@ -77,11 +79,11 @@ const Inspection = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData();
-    formData.append('carId', selectedCarId);
+    formData.append('car', selectedCarId);
     radios.forEach((val, idx) => formData.append(`radios[${idx}]`, val));
     texts.forEach((val, idx) => formData.append(`texts[${idx}]`, val));
-    if (videoFile) formData.append('video', videoFile);
-    const { data } = await axios.post(backendUrl + '/api/user/add-inspection', formData);
+    if (videoFile) formData.append('videoFile', videoFile);
+    const { data } = await axios.post(backendUrl + '/api/user/add-inspection', formData,{headers:{dToken}});
 
     if(data.success){
           toast.success(data.message)
