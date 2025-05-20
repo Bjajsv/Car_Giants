@@ -40,6 +40,7 @@ const Cars = () => {
         try {
             setLoading(true);
             const res = await axios.get(backendUrl + '/api/user/get-cars');
+            console.log('Fetched cars:', res.data.cars);
             if (res.data.success) {
                 setCars(res.data.cars);
                 setFiltered(res.data.cars);
@@ -104,7 +105,7 @@ const Cars = () => {
             <table className="min-w-full bg-white shadow-lg border rounded text-sm">
                 <thead className="bg-gray-100 text-gray-700">
                     <tr>
-                        {['SR No.', 'Make', 'Model', 'Year', 'No Plate', 'Owner','Status','Action'].map((heading, idx) => (
+                        {['SR No.', 'Make', 'Model', 'Year', 'No Plate', 'Owner', 'Status', 'Action'].map((heading, idx) => (
                             <th key={idx} className="px-4 py-2 text-left">{heading}</th>
                         ))}
                     </tr>
