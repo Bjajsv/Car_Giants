@@ -1,11 +1,12 @@
-// Clients.jsx
 import React, { useEffect, useState, useContext, useRef } from 'react';
 import axios from 'axios';
 import { BsThreeDotsVertical } from 'react-icons/bs';
+import { FaEdit, FaTrash } from 'react-icons/fa';
 import { AdminContext } from '../../context/AdminContext';
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoClose } from 'react-icons/io5';
 import AddClient from './AddClient';
+import { toast } from 'react-toastify';
 
 const Clients = () => {
     const [clients, setClients] = useState([]);
@@ -13,8 +14,13 @@ const Clients = () => {
     const [search, setSearch] = useState('');
     const [loading, setLoading] = useState('');
     const [showAddClient, setShowAddClient] = useState(false);
+    const [editData, setEditData] = useState(null);
+    const [showDropdown, setShowDropdown] = useState(null);
+    const [deleteConfirmId, setDeleteConfirmId] = useState(null);
     const { backendUrl, aToken } = useContext(AdminContext);
     const modalRef = useRef();
+    const dropdownRef = useRef();
+    const deleteRef = useRef();
     let searchTimeout;
 
     useEffect(() => {
@@ -25,6 +31,7 @@ const Clients = () => {
         const handleClickOutside = (e) => {
             if (modalRef.current && !modalRef.current.contains(e.target)) {
                 setShowAddClient(false);
+                setEditData(null);
             }
         };
 
@@ -36,6 +43,36 @@ const Clients = () => {
         };
     }, [showAddClient]);
 
+    useEffect(() => {
+        const handleClickOutsideDropdown = (e) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+                setShowDropdown(null);
+            }
+        };
+
+        if (showDropdown) {
+            document.addEventListener("mousedown", handleClickOutsideDropdown);
+        }
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutsideDropdown);
+        };
+    }, [showDropdown]);
+
+    useEffect(() => {
+        const handleClickOutsideDelete = (e) => {
+            if (deleteRef.current && !deleteRef.current.contains(e.target)) {
+                setDeleteConfirmId(null);
+            }
+        };
+
+        if (deleteConfirmId) {
+            document.addEventListener("mousedown", handleClickOutsideDelete);
+        }
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutsideDelete);
+        };
+    }, [deleteConfirmId]);
+
     const fetchClients = async () => {
         try {
             setLoading(true);
@@ -43,10 +80,10 @@ const Clients = () => {
             if (res.data.success) {
                 setClients(res.data.clients);
                 setFiltered(res.data.clients);
-                setLoading(false);
             }
+            setLoading(false);
         } catch (error) {
-            console.error('Error fetching clients:', error)
+            console.error('Error fetching clients:', error);
             setLoading(false);
         }
     };
@@ -72,7 +109,22 @@ const Clients = () => {
         const updated = [...clients];
         updated[index].status = !updated[index].status;
         setClients(updated);
-        // Optionally update backend
+    };
+
+    const deleteClient = async (id) => {
+        try {
+            const res = await axios.delete(`${backendUrl}/api/user/delete-client/${id}`);
+            if (res.data.success) {
+                toast.success('Client deleted');
+                fetchClients();
+            } else {
+                toast.error(res.data.message);
+            }
+        } catch (err) {
+            toast.error(err.message);
+        } finally {
+            setDeleteConfirmId(null);
+        }
     };
 
     return (
@@ -94,13 +146,12 @@ const Clients = () => {
                     )}
                 </div>
                 <button
-                    onClick={() => setShowAddClient(true)}
+                    onClick={() => { setShowAddClient(true); setEditData(null); }}
                     className='bg-red-600 text-white text-sm px-10 py-2 rounded-full cursor-pointer ml-4'
                 >
                     <span>+</span> Add New Client
                 </button>
             </div>
-
 
             <table className="min-w-full bg-white shadow-lg border rounded text-sm">
                 <thead className="bg-gray-100 text-gray-700">
@@ -112,8 +163,8 @@ const Clients = () => {
                 </thead>
                 <tbody>
                     {filtered.map((item, idx) => (
-                        <tr key={idx} className="border-t hover:bg-gray-50">
-                            <td className="px-4 py-2 text-blue-600 font-semibold">{item.srNo || idx + 1}</td>
+                        <tr key={item._id} className="border-t hover:bg-gray-50 relative">
+                            <td className="px-4 py-2 text-blue-600 font-semibold">{idx + 1}</td>
                             <td className="px-4 py-2">{item.name}</td>
                             <td className="px-4 py-2">{item.email}</td>
                             <td className="px-4 py-2">{item.phone}</td>
@@ -122,23 +173,28 @@ const Clients = () => {
                                     <span className={`text-xs font-semibold ${item.status ? 'text-teal-600' : 'text-red-500'}`}>
                                         {item.status ? 'ACTIVE' : 'INACTIVE'}
                                     </span>
-                                    <label className="inline-flex items-center cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            checked={item.status}
-                                            onChange={() => toggleStatus(idx)}
-                                            className="sr-only peer"
-                                        />
-                                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:bg-blue-600 relative">
-                                            <div className="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-all peer-checked:translate-x-5"></div>
-                                        </div>
-                                    </label>
                                 </div>
                             </td>
-                            <td className="px-4 py-2">
-                                <button className="p-2 hover:bg-gray-200 rounded">
+                            <td className="px-4 py-2 relative">
+                                <button className="p-2 hover:bg-gray-200 rounded" onClick={() => setShowDropdown(showDropdown === item._id ? null : item._id)}>
                                     <BsThreeDotsVertical />
                                 </button>
+                                {showDropdown === item._id && (
+                                    <div ref={dropdownRef} className="absolute z-10 right-4 top-10 bg-white shadow border rounded-md text-sm">
+                                        <button
+                                            onClick={() => { setEditData(item); setShowAddClient(true); setShowDropdown(null); }}
+                                            className="flex items-center px-4 py-2 hover:bg-gray-100 w-full text-left"
+                                        >
+                                            <FaEdit className="mr-2" /> Edit
+                                        </button>
+                                        <button
+                                            onClick={() => { setDeleteConfirmId(item._id); setShowDropdown(null); }}
+                                            className="flex items-center px-4 py-2 hover:bg-gray-100 w-full text-left text-red-600"
+                                        >
+                                            <FaTrash className="mr-2" /> Delete
+                                        </button>
+                                    </div>
+                                )}
                             </td>
                         </tr>
                     ))}
@@ -150,13 +206,31 @@ const Clients = () => {
                 </tbody>
             </table>
 
+            {deleteConfirmId && (
+                <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[999]">
+                    <div ref={deleteRef} className="bg-white p-6 rounded shadow-xl w-full max-w-sm">
+                        <p className="text-lg font-semibold mb-4">Confirm Deletion</p>
+                        <div className="flex justify-end gap-4">
+                            <button
+                                className="bg-gray-300 text-gray-800 px-4 py-2 rounded"
+                                onClick={() => setDeleteConfirmId(null)}
+                            >Cancel</button>
+                            <button
+                                className="bg-red-600 text-white px-4 py-2 rounded"
+                                onClick={() => deleteClient(deleteConfirmId)}
+                            >Confirm Delete</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {showAddClient && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[999] p-0 md:p-4">
                     <div ref={modalRef} className="bg-white w-full h-full overflow-y-auto shadow-xl md:max-w-2xl md:h-auto md:rounded-lg md:p-6 relative">
-                        <button onClick={() => setShowAddClient(false)} className="absolute top-4 right-4 text-gray-600 hover:text-black z-10">
+                        <button onClick={() => { setShowAddClient(false); setEditData(null); }} className="absolute top-4 right-4 text-gray-600 hover:text-black z-10">
                             <IoClose size={24} />
                         </button>
-                        <AddClient />
+                        <AddClient editData={editData} refreshClients={fetchClients} />
                     </div>
                 </div>
             )}
