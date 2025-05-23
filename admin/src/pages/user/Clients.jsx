@@ -105,11 +105,12 @@ const Clients = () => {
         }, 300);
     };
 
-    const toggleStatus = async (index) => {
-        const updated = [...clients];
-        updated[index].status = !updated[index].status;
-        setClients(updated);
+
+    const onClientSaved = () => {
+        setShowAddClient(false);
+        setEditData(null);
     };
+
 
     const deleteClient = async (id) => {
         try {
@@ -128,7 +129,7 @@ const Clients = () => {
     };
 
     return (
-        <div className="overflow-x-auto p-4">
+        <div className="overflow-x-auto  p-4">
             <div className='flex items-center justify-between mb-4'>
                 <div className='relative w-64'>
                     <input
@@ -156,7 +157,7 @@ const Clients = () => {
             <table className="min-w-full bg-white shadow-lg border rounded text-sm">
                 <thead className="bg-gray-100 text-gray-700">
                     <tr>
-                        {['SR No.', 'Name', 'Email', 'Phone Number', 'Status', 'Action'].map((heading, idx) => (
+                        {['SR No.', 'Name', 'Email', 'Phone Number',  'Action'].map((heading, idx) => (
                             <th key={idx} className="px-4 py-2 text-left">{heading}</th>
                         ))}
                     </tr>
@@ -168,13 +169,6 @@ const Clients = () => {
                             <td className="px-4 py-2">{item.name}</td>
                             <td className="px-4 py-2">{item.email}</td>
                             <td className="px-4 py-2">{item.phone}</td>
-                            <td className="px-4 py-2">
-                                <div className="flex items-center gap-2">
-                                    <span className={`text-xs font-semibold ${item.status ? 'text-teal-600' : 'text-red-500'}`}>
-                                        {item.status ? 'ACTIVE' : 'INACTIVE'}
-                                    </span>
-                                </div>
-                            </td>
                             <td className="px-4 py-2 relative">
                                 <button className="p-2 hover:bg-gray-200 rounded" onClick={() => setShowDropdown(showDropdown === item._id ? null : item._id)}>
                                     <BsThreeDotsVertical />
@@ -230,7 +224,7 @@ const Clients = () => {
                         <button onClick={() => { setShowAddClient(false); setEditData(null); }} className="absolute top-4 right-4 text-gray-600 hover:text-black z-10">
                             <IoClose size={24} />
                         </button>
-                        <AddClient editData={editData} refreshClients={fetchClients} />
+                        <AddClient onSave={onClientSaved}  editData={editData} refreshClients={fetchClients} />
                     </div>
                 </div>
             )}

@@ -5,7 +5,6 @@ const quotationDetailsSchema = new mongoose.Schema({
     unitPrice: { type: Number, required: true },
     quantity: { type: Number, required: true },
     subTotal: { type: Number, required: true },
-    owner: { type: mongoose.Schema.Types.ObjectId, ref: 'client', required: true },
 }, { timestamps: true, minimize: false })
 
 

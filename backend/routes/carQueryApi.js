@@ -1,36 +1,56 @@
 import express from 'express';
 import axios from 'axios';
-const carQueryRouter = express.Router();
 
-// Get all makes
-carQueryRouter.get('/makes', async (req, res) => {
+const vehicleRouter = express.Router();
+
+// Helper to fetch and deduplicate makes from multiple vehicle types
+vehicleRouter.get('/makes', async (req, res) => {
+  const types = ["passenger car", "truck", "bus", "truck tractor"];
+  const allMakes = new Map();
+
   try {
-    const response = await axios.get('https://www.carqueryapi.com/api/0.3/?cmd=getMakes&callback=?');
-    const data = response.data;
+    for (const type of types) {
+      const response = await axios.get(
+        `https://vpic.nhtsa.dot.gov/api/vehicles/GetMakesForVehicleType/${encodeURIComponent(
+          type
+        )}?format=json`
+      );
 
-    // Remove the JSONP wrapper (CarQuery wraps in `?({...})`)
-    const json = JSON.parse(data.replace(/^\?\(/, '').replace(/\);$/, ''));
+      response.data.Results.forEach((make) => {
+        allMakes.set(make.MakeId, make.MakeName);
+      });
+    }
 
-    res.json(json);
+    // Convert and sort the makes
+    const makes = Array.from(allMakes.entries())
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    res.json({ success: true, makes });
   } catch (error) {
-    console.error('Error fetching makes from CarQuery:', error.message);
-    res.status(500).json({ message: 'Failed to fetch makes' });
+    console.error('Error fetching makes from NHTSA:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to fetch makes' });
   }
 });
 
 // Get models for a specific make
-carQueryRouter.get('/models/:make', async (req, res) => {
+vehicleRouter.get('/models/:make', async (req, res) => {
   const { make } = req.params;
   try {
-    const response = await axios.get(`https://www.carqueryapi.com/api/0.3/?cmd=getModels&make=${make}&callback=?`);
-    const data = response.data;
-    const json = JSON.parse(data.replace(/^\?\(/, '').replace(/\);$/, ''));
+    const response = await axios.get(
+      `https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/${encodeURIComponent(make)}?format=json`
+    );
 
-    res.json(json);
+    const models = response.data.Results.map((model) => ({
+      modelId: model.Model_ID,
+      modelName: model.Model_Name,
+    }));
+
+    res.json({ success: true, models });
   } catch (error) {
-    console.error('Error fetching models:', error.message);
-    res.status(500).json({ message: 'Failed to fetch models' });
+    console.error('Error fetching models from NHTSA:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to fetch models' });
   }
 });
 
-export default carQueryRouter
+export default vehicleRouter;

@@ -2,15 +2,16 @@ import React, { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { AdminContext } from '../../context/AdminContext';
+import Select from 'react-select';
 
 const AddCar = ({ car, onSave }) => {
   const isEditing = Boolean(car);
 
-  const [make, setMake] = useState('');
-  const [model, setModel] = useState('');
+  const [make, setMake] = useState(null);
+  const [model, setModel] = useState(null);
   const [year, setYear] = useState('');
   const [plateNo, setPlateNo] = useState('');
-  const [ownerId, setOwnerId] = useState('');
+  const [ownerId, setOwnerId] = useState(null);
 
   const [clients, setClients] = useState([]);
   const [allMakes, setAllMakes] = useState([]);
@@ -27,32 +28,28 @@ const AddCar = ({ car, onSave }) => {
 
   useEffect(() => {
     if (car) {
-      setMake(car.make || '');
-      setModel(car.model || '');
+      setMake({ label: car.make, value: car.make });
+      setModel({ label: car.model, value: car.model });
       setYear(car.year || '');
       setPlateNo(car.plateNo || '');
-      setOwnerId(car.owner?._id || '');
+      setOwnerId({ label: car.owner?.name, value: car.owner?._id });
     } else {
       resetForm();
     }
   }, [car]);
 
   useEffect(() => {
-    if (make) {
-      const selectedMake = allMakes.find(m => m.value === make);
-      setAllModels(selectedMake ? selectedMake.models : []);
-      if (!selectedMake?.models.includes(model)) {
-        setModel('');
-      }
+    if (make?.value) {
+      fetchModels(make.value);
     } else {
       setAllModels([]);
-      setModel('');
+      setModel(null);
     }
-  }, [make, allMakes]);
+  }, [make]);
 
   const fetchClients = async () => {
     try {
-      const res = await axios.get(`${ backendUrl } / api / user / get - clients`);
+      const res = await axios.get(`${backendUrl}/api/user/get-clients`);
       if (res.data.success) {
         setClients(res.data.clients);
       }
@@ -62,22 +59,59 @@ const AddCar = ({ car, onSave }) => {
   };
 
   const fetchMakes = async () => {
+    const cachedMakes = localStorage.getItem('car_makes');
+
+    if (cachedMakes) {
+      setAllMakes(JSON.parse(cachedMakes));
+      return;
+    }
+
     try {
-      const res = await axios.get(`${ backendUrl } / api/car-query/makes`);
+      const res = await axios.get(`${backendUrl}/api/car-query/makes`);
       if (res.data.success) {
-        setAllMakes(res.data.makes);
+        const formattedMakes = res.data.makes.map(m => ({
+          label: m.name,
+          value: m.name
+        }));
+        setAllMakes(formattedMakes);
+        localStorage.setItem('car_makes', JSON.stringify(formattedMakes));
       }
     } catch (error) {
       console.error('Error fetching makes:', error);
     }
   };
 
+  const fetchModels = async (selectedMake) => {
+    const cacheKey = `car_models_${selectedMake.toLowerCase()}`;
+    const cachedModels = localStorage.getItem(cacheKey);
+
+    if (cachedModels) {
+      setAllModels(JSON.parse(cachedModels));
+      return;
+    }
+
+    try {
+      const res = await axios.get(`${backendUrl}/api/car-query/models/${selectedMake}`);
+      if (res.data.success) {
+        const formattedModels = res.data.models.map(m => ({
+          label: m.modelName,
+          value: m.modelName
+        }));
+        setAllModels(formattedModels);
+        localStorage.setItem(cacheKey, JSON.stringify(formattedModels));
+      }
+    } catch (error) {
+      console.error('Error fetching models:', error);
+      setAllModels([]);
+    }
+  };
+
   const resetForm = () => {
-    setMake('');
-    setModel('');
+    setMake(null);
+    setModel(null);
     setYear('');
     setPlateNo('');
-    setOwnerId('');
+    setOwnerId(null);
   };
 
   const handleSubmit = async (e) => {
@@ -88,11 +122,11 @@ const AddCar = ({ car, onSave }) => {
     }
 
     const carData = {
-      make,
-      model,
+      make: make.value,
+      model: model.value,
       year,
       plateNo,
-      ownerId,
+      owner: ownerId.value,
     };
 
     try {
@@ -122,35 +156,26 @@ const AddCar = ({ car, onSave }) => {
   return (
     <form onSubmit={handleSubmit} className="max-w-md mx-auto">
       <div className='mb-4'>
-        <label htmlFor="make" className='block mb-1 font-semibold'>Make</label>
-        <select
-          id="make"
+        <label className='block mb-1 font-semibold'>Make</label>
+        <Select
+          options={allMakes}
           value={make}
-          onChange={e => setMake(e.target.value)}
-          className='w-full border px-3 py-2 rounded'
-          required
-        >
-          <option value="">Select Make</option>
-          {allMakes.map((makeOption) => (
-            <option key={makeOption.value} value={makeOption.value}>{makeOption.name}</option>
-          ))}
-        </select>
+          onChange={setMake}
+          placeholder="Select Make"
+          isSearchable
+        />
       </div>
+
       <div className='mb-4'>
-        <label htmlFor="model" className='block mb-1 font-semibold'>Model</label>
-        <select
-          id="model"
+        <label className='block mb-1 font-semibold'>Model</label>
+        <Select
+          options={allModels}
           value={model}
-          onChange={e => setModel(e.target.value)}
-          className='w-full border px-3 py-2 rounded'
-          required
-          disabled={!make}
-        >
-          <option value="">Select Model</option>
-          {allModels.map((modelName, idx) => (
-            <option key={idx} value={modelName}>{modelName}</option>
-          ))}
-        </select>
+          onChange={setModel}
+          placeholder="Select Model"
+          isSearchable
+          isDisabled={!make}
+        />
       </div>
 
       <div className='mb-4'>
@@ -182,26 +207,23 @@ const AddCar = ({ car, onSave }) => {
       </div>
 
       <div className='mb-4'>
-        <label htmlFor="owner" className='block mb-1 font-semibold'>Owner</label>
-        <select
-          id="owner"
+        <label className='block mb-1 font-semibold'>Owner</label>
+        <Select
+          options={clients.map(client => ({
+            label: client.name,
+            value: client._id
+          }))}
           value={ownerId}
-          onChange={e => setOwnerId(e.target.value)}
-          className='w-full border px-3 py-2 rounded'
-          required
-        >
-          <option value="">Select Owner</option>
-          {clients.map(client => (
-            <option key={client._id} value={client._id}>{client.name}</option>
-          ))}
-        </select>
+          onChange={setOwnerId}
+          placeholder="Select Owner"
+          isSearchable
+        />
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className={`px-10 py-3 mt-6 rounded-full text-white transition ${isEditing ? 'bg-blue-600 hover:bg-blue-700' : 'bg-red-500 hover:bg-red-600'
-          }`}
+        className={`px-10 py-3 mt-6 rounded-full text-white transition ${isEditing ? 'bg-blue-600 hover:bg-blue-700' : 'bg-red-500 hover:bg-red-600'}`}
       >
         {loading ? 'Saving...' : isEditing ? 'Edit Car' : 'Add Car'}
       </button>

@@ -2,9 +2,11 @@ import React, { useEffect, useState, useContext } from 'react';
 import axios from 'axios';
 import { AdminContext } from '../../context/AdminContext';
 import { toast } from 'react-toastify';
+import { UserContext } from '../../context/UserContext';
 
-const AddClient = ({ editData, refreshClients }) => {
+const AddClient = ({ editData, refreshClients, onSave }) => {
     const { backendUrl } = useContext(AdminContext);
+    const { dToken } = useContext(UserContext);
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -42,9 +44,10 @@ const AddClient = ({ editData, refreshClients }) => {
 
             const method = editData ? axios.put : axios.post;
 
-            const res = await method(url, formData);
+            const res = await method(url, formData, { headers: { dToken } });
             if (res.data.success) {
                 toast.success(`Client ${editData ? 'updated' : 'created'} successfully`);
+                onSave();
                 refreshClients();
             } else {
                 toast.error(res.data.message || 'Operation failed');
