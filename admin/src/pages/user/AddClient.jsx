@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import { UserContext } from '../../context/UserContext';
 
 const AddClient = ({ editData, refreshClients, onSave }) => {
-    const { backendUrl } = useContext(AdminContext);
+    const { backendUrl, aToken } = useContext(AdminContext);
     const { dToken } = useContext(UserContext);
     const [formData, setFormData] = useState({
         name: '',
@@ -44,7 +44,7 @@ const AddClient = ({ editData, refreshClients, onSave }) => {
 
             const method = editData ? axios.put : axios.post;
 
-            const res = await method(url, formData, { headers: { dToken } });
+            const res = await method(url, formData, { headers: { aToken } });
             if (res.data.success) {
                 toast.success(`Client ${editData ? 'updated' : 'created'} successfully`);
                 onSave();

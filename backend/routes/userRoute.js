@@ -2,20 +2,21 @@ import { addCar, addClient, loginUser, getClients, getCars, deleteClient, addIns
 import express from 'express'
 import upload from '../middlewares/multer.js';
 import authUser from "../middlewares/authUser.js";
+import authAdmin from "../middlewares/authAdmin.js";
 
 
 const userRouter = express.Router()
 
 userRouter.post('/login',loginUser);
-userRouter.post('/add-client',authUser, addClient)
-userRouter.post('/add-car', addCar)
-userRouter.get('/get-clients', getClients)
-userRouter.get('/get-cars', getCars)
+userRouter.post('/add-client',authAdmin, addClient)
+userRouter.post('/add-car',authAdmin, addCar)
+userRouter.get('/get-clients',authAdmin, getClients)
+userRouter.get('/get-cars',authAdmin, getCars)
 userRouter.get('/get-client-cars', getCarsByClient)
-userRouter.delete('/delete-client/:id', deleteClient);
-userRouter.delete('/delete-car/:id', deleteCar);
-userRouter.put('/update-client/:id', updateClient);
-userRouter.put('/update-car/:id', updateCar);
+userRouter.delete('/delete-client/:id',authAdmin, deleteClient);
+userRouter.delete('/delete-car/:id',authAdmin, deleteCar);
+userRouter.put('/update-client/:id',authAdmin, updateClient);
+userRouter.put('/update-car/:id',authAdmin, updateCar);
 userRouter.post('/add-inspection',authUser,upload.single('videoFile'), addInspection);
 userRouter.get('/get-inspections', getInspections)
 userRouter.put('/update-inspection/:id',authUser, upload.single('videoFile'), updateInspection);

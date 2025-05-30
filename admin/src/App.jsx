@@ -56,9 +56,7 @@ const App = () => {
                 )
               }
             />
-            <Route path='/' element={<></>} />
             <Route path='/admin-dashboard' element={<Dashboard />} />
-            <Route path='/add-user' element={<AddUser />} />
             <Route path='/users-list' element={<UsersList />} />
 
             {/*User Route*/}

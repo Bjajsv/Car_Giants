@@ -1,5 +1,3 @@
-// Inspections.jsx
-
 import React, { useEffect, useState, useContext, useRef } from 'react';
 import axios from 'axios';
 import { BsThreeDotsVertical } from 'react-icons/bs';
@@ -22,7 +20,7 @@ const Inspections = () => {
   const [inspectionToDelete, setInspectionToDelete] = useState(null);
   const [openDropdownId, setOpenDropdownId] = useState(null);
 
-  const { backendUrl, formatWithOrdinal } = useContext(AdminContext);
+  const { backendUrl,frontendUrl, formatWithOrdinal } = useContext(AdminContext);
   const dropdownRef = useRef(null);
   const modalRef = useRef(null);
   const deleteDialogRef = useRef(null);
@@ -156,7 +154,7 @@ const Inspections = () => {
       <table className="min-w-full bg-white shadow-lg border rounded text-sm">
         <thead className="bg-gray-100 text-gray-700">
           <tr>
-            {['SR No.', 'Client', 'Inspection No.', 'Car', 'Date', 'Done By', 'Action'].map((heading, idx) => (
+            {['SR No.', 'Client', 'Inspection No.', 'Car', 'Date', 'Done By', 'Link', 'Action'].map((heading, idx) => (
               <th key={idx} className="px-4 py-2 text-left whitespace-nowrap">{heading}</th>
             ))}
           </tr>
@@ -165,11 +163,21 @@ const Inspections = () => {
           {filtered.map((item, idx) => (
             <tr key={idx} className="border-t hover:bg-gray-50 relative">
               <td className="px-4 py-2 text-blue-600 font-semibold">{item.srNo || idx + 1}</td>
-              <td className="px-4 py-2">{item.car.owner.name}</td>
+              <td className="px-4 py-2">{item?.car?.owner?.name || 'N/A'}</td>
               <td className="px-4 py-2">{item.inspectionNumber}</td>
-              <td className="px-4 py-2">{item.car.make} {item.car.model} {item.car.plateNo}</td>
+              <td className="px-4 py-2">{item?.car?.make || 'N/A'} {item?.car?.model || ''} {item?.car?.plateNo || ''}</td>
               <td className="px-4 py-2">{formatWithOrdinal(item.createdAt)}</td>
-              <td className="px-4 py-2">{item.user.name}</td>
+              <td className="px-4 py-2">{item?.user?.name || 'N/A'}</td>
+              <td
+                className="px-4 py-2 text-blue-500 cursor-pointer hover:underline"
+                onClick={() => {
+                  const url = `${frontendUrl}/${item._id}`;
+                  navigator.clipboard.writeText(url);
+                  toast.success("Link copied to clipboard");
+                }}
+              >
+                Copy Link
+              </td>
               <td className="px-4 py-2 relative">
                 <button
                   className="p-2 hover:bg-gray-200 rounded"

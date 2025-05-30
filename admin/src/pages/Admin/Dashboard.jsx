@@ -5,7 +5,7 @@ import { AdminContext } from '../../context/AdminContext';
 
 const Dashboard = () => {
   const [data, setData] = useState({
-    todayInspections: 0,
+    totalCars: 0,
     totalInspections: 0,
     totalQuotationValue: 0,
     totalClients: 0,
@@ -15,8 +15,8 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [inspectionsToday, allInspections, quotations, clients] = await Promise.all([
-          axios.get(`${backendUrl}/api/admin/get-today-inspections`),
+        const [allCars, allInspections, quotations, clients] = await Promise.all([
+          axios.get(`${backendUrl}/api/admin/get-cars`),
           axios.get(`${backendUrl}/api/admin/get-inspections`),
           axios.get(`${backendUrl}/api/admin/get-quotations`),
           axios.get(`${backendUrl}/api/admin/get-clients`),
@@ -28,7 +28,7 @@ const Dashboard = () => {
         );
 
         setData({
-          todayInspections: inspectionsToday.data.length,
+          totalCars: allCars.data.cars.length,
           totalInspections: allInspections.data.inspections.length,
           totalQuotationValue,
           totalClients: clients.data.clients.length,
@@ -43,8 +43,8 @@ const Dashboard = () => {
 
   const cards = [
     {
-      title: "Today's Inspections",
-      value: data.todayInspections,
+      title: "Total Cars",
+      value: data.totalCars,
       bg: "bg-white",
     },
     {

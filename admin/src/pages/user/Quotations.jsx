@@ -172,12 +172,12 @@ const Quotations = () => {
           {filtered.map((item, idx) => (
             <tr key={idx} className="border-t hover:bg-gray-50 relative">
               <td className="px-4 py-2 text-blue-600 font-semibold">{item.srNo || idx + 1}</td>
-              <td className="px-4 py-2">{item.client.name}</td>
+              <td className="px-4 py-2">{item?.client?.name || 'N/A'}</td>
               <td className="px-4 py-2">{item.quotationNumber}</td>
-              <td className="px-4 py-2">{item.car.make} {item.car.model}</td>
+              <td className="px-4 py-2">{item?.car?.make || 'N/A'} {item?.car?.model || ''}</td>
               <td className="px-4 py-2">{item.total}</td>
               <td className="px-4 py-2">{formatWithOrdinal(item.date)}</td>
-              <td className="px-4 py-2">{item.user.name}</td>
+              <td className="px-4 py-2">{item?.user?.name || 'N/A'}</td>
               <td className="px-4 py-2 relative">
                 <button
                   className="p-2 hover:bg-gray-200 rounded"

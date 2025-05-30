@@ -6,6 +6,7 @@ export const AdminContext = createContext()
 const AdminContextProvider = (props) => {
     const [aToken, setAToken] = useState(localStorage.getItem('aToken') ? localStorage.getItem('aToken') : '');
     const backendUrl = import.meta.env.VITE_BACKEND_URL;
+    const frontendUrl = import.meta.env.VITE_FRONTEND_URL;
 
 const formatDateTime = (date) => {
   const day = date.getDate();
@@ -53,7 +54,7 @@ function getDaySuffix(day) {
 
 
     const value = {
-        aToken, setAToken, backendUrl, formatWithOrdinal, formatDateTime
+        aToken, setAToken, backendUrl,frontendUrl, formatWithOrdinal, formatDateTime
     }
 
     return (

@@ -76,7 +76,7 @@ const Clients = () => {
     const fetchClients = async () => {
         try {
             setLoading(true);
-            const res = await axios.get(backendUrl + '/api/user/get-clients');
+            const res = await axios.get(backendUrl + '/api/user/get-clients',{headers:{aToken}});
             if (res.data.success) {
                 setClients(res.data.clients);
                 setFiltered(res.data.clients);
@@ -114,7 +114,7 @@ const Clients = () => {
 
     const deleteClient = async (id) => {
         try {
-            const res = await axios.delete(`${backendUrl}/api/user/delete-client/${id}`);
+            const res = await axios.delete(`${backendUrl}/api/user/delete-client/${id}`,{headers:{aToken}});
             if (res.data.success) {
                 toast.success('Client deleted');
                 fetchClients();

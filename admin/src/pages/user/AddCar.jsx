@@ -19,7 +19,7 @@ const AddCar = ({ car, onSave }) => {
 
   const [loading, setLoading] = useState(false);
 
-  const { backendUrl } = useContext(AdminContext);
+  const { backendUrl,aToken } = useContext(AdminContext);
 
   useEffect(() => {
     fetchClients();
@@ -133,9 +133,9 @@ const AddCar = ({ car, onSave }) => {
       setLoading(true);
       let res;
       if (isEditing) {
-        res = await axios.put(`${backendUrl}/api/user/update-car/${car._id}`, carData);
+        res = await axios.put(`${backendUrl}/api/user/update-car/${car._id}`, carData,{headers:{aToken}});
       } else {
-        res = await axios.post(`${backendUrl}/api/user/add-car`, carData);
+        res = await axios.post(`${backendUrl}/api/user/add-car`, carData,{headers:{aToken}});
       }
 
       if (res.data.success) {

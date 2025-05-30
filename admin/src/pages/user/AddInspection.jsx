@@ -33,11 +33,11 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
   const [videoFile, setVideoFile] = useState(null);
   const [selectedCarId, setSelectedCarId] = useState('');
   const [cars, setCars] = useState([]);
+  const [loading, setLoading] = useState(false);
   const { backendUrl, aToken } = useContext(AdminContext);
   const { dToken } = useContext(UserContext);
 
   useEffect(() => {
-    // Fetch cars once on mount
     const fetchCars = async () => {
       try {
         const res = await axios.get(backendUrl + '/api/user/get-cars');
@@ -54,25 +54,12 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
   useEffect(() => {
     if (editing && inspection) {
       setSelectedCarId(inspection.car || '');
-
-      // Validate and set radios
-      const radiosArray =
-        Array.isArray(inspection.radios) && inspection.radios.length === radioItems.length
-          ? inspection.radios
-          : radioItems.map(() => 'passed');
-      setRadios(radiosArray);
-
-      // Validate and set texts
-      const textsArray =
-        Array.isArray(inspection.texts) && inspection.texts.length === textFields.length
-          ? inspection.texts
-          : textFields.map(() => '');
-      setTexts(textsArray);
-
-      // Do NOT set videoFile to anything (keep null to avoid pre-filling file input)
+      setRadios(Array.isArray(inspection.radios) && inspection.radios.length === radioItems.length
+        ? inspection.radios : radioItems.map(() => 'passed'));
+      setTexts(Array.isArray(inspection.texts) && inspection.texts.length === textFields.length
+        ? inspection.texts : textFields.map(() => ''));
       setVideoFile(null);
     } else {
-      // Reset all fields if not editing or no inspection data
       setSelectedCarId('');
       setRadios(radioItems.map(() => 'passed'));
       setTexts(textFields.map(() => ''));
@@ -94,6 +81,7 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
     const formData = new FormData();
     formData.append('car', selectedCarId);
     radios.forEach((val, idx) => formData.append(`radios[${idx}]`, val));
@@ -116,6 +104,8 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
       }
     } catch (err) {
       toast.error('Failed to submit inspection');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -150,91 +140,101 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
   );
 
   return (
-    <form onSubmit={handleSubmit} className="mx-4 sm:mx-auto sm:max-w-4xl">
-      <h2 className="mb-4 text-2xl font-semibold text-center">
-        {editing ? 'Edit Inspection' : 'Do Inspection'}
-      </h2>
-      <div className="bg-white p-4 sm:p-6 border rounded max-h-[80vh] overflow-y-auto space-y-6">
+    <div className="relative">
 
-        {/* Car Selection Dropdown */}
-        <div className="mb-4">
-          <label className="block mb-1 text-gray-700 font-medium">Select Car</label>
-          <Select
-            className="w-full"
-            options={cars.map((car) => ({
-              value: car._id,
-              label: `${car.make} ${car.model} ${car.plateNo}`,
-            }))}
-            value={cars
-              .map((car) => ({
+
+      <form onSubmit={handleSubmit} className="mx-4 sm:mx-auto sm:max-w-4xl">
+        <h2 className="mb-4 text-2xl font-semibold text-center">
+          {editing ? 'Edit Inspection' : 'Do Inspection'}
+        </h2>
+        <div className="bg-white p-4 sm:p-6 border rounded max-h-[80vh] overflow-y-auto space-y-6">
+          <div className="mb-4">
+            <label className="block mb-1 text-gray-700 font-medium">Select Car</label>
+            <Select
+              className="w-full"
+              options={cars.map((car) => ({
                 value: car._id,
                 label: `${car.make} ${car.model} ${car.plateNo}`,
-              }))
-              .find((option) => option.value === selectedCarId) || null}
-            onChange={(selected) => setSelectedCarId(selected ? selected.value : '')}
-            placeholder="-- Choose a Car --"
-            isClearable
-          />
-        </div>
+              }))}
+              value={cars
+                .map((car) => ({
+                  value: car._id,
+                  label: `${car.make} ${car.model} ${car.plateNo}`,
+                }))
+                .find((option) => option.value === selectedCarId) || null}
+              onChange={(selected) => setSelectedCarId(selected ? selected.value : '')}
+              placeholder="-- Choose a Car --"
+              isClearable
+            />
+          </div>
 
-        {/* Sections */}
-        <section><h3 className="underline text-lg font-medium mb-3">Interior/Exterior</h3>
-          <div className="grid grid-cols-1 gap-4">{radioItems.slice(0, 9).map((label, idx) => renderRadios(label, idx))}</div>
-        </section>
-        <section><h3 className="underline text-lg font-medium mb-3">Battery Performance</h3>
-          <div className="grid grid-cols-1 gap-4">{radioItems.slice(9, 11).map((label, i) => renderRadios(label, i + 9))}</div>
-        </section>
-        <section><h3 className="underline text-lg font-medium mb-3">Under Hood</h3>
-          <div className="grid grid-cols-1 gap-4">{radioItems.slice(11, 16).map((label, i) => renderRadios(label, i + 11))}</div>
-        </section>
-        <section><h3 className="underline text-lg font-medium mb-3">Under Vehicle</h3>
-          <div className="grid grid-cols-1 gap-4">{radioItems.slice(16, 24).map((label, i) => renderRadios(label, i + 16))}</div>
-        </section>
-
-        {/* Text Fields */}
-        {[{
-          title: "Tread Depth (1/32\")", fields: textFields.slice(0, 5), offset: 0
-        }, {
-          title: "Abnormal Wear Pattern", fields: textFields.slice(5, 11), offset: 5
-        }, {
-          title: "Brake Lining (mm)", fields: textFields.slice(11), offset: 11
-        }].map((section, secIdx) => (
-          <section key={secIdx}>
-            <h3 className="underline text-lg font-medium mb-3">{section.title}</h3>
-            <div className="grid grid-cols-1 gap-4">
-              {section.fields.map((label, i) => (
-                <div key={i + section.offset} className="flex flex-col">
-                  <label className="text-gray-700 mb-1">{label}</label>
-                  <input
-                    type="text"
-                    value={texts[i + section.offset]}
-                    onChange={(e) => handleTextChange(i + section.offset, e)}
-                    className="border rounded px-3 py-2 w-full"
-                    placeholder={label}
-                  />
+          {/* Render Sections */}
+          {[0, 9, 11, 16].map((start, index) => {
+            const end = [9, 11, 16, 24][index];
+            const sectionTitles = [
+              "Interior/Exterior", "Battery Performance", "Under Hood", "Under Vehicle"
+            ];
+            return (
+              <section key={start}>
+                <h3 className="underline text-lg font-medium mb-3">{sectionTitles[index]}</h3>
+                <div className="grid grid-cols-1 gap-4">
+                  {radioItems.slice(start, end).map((label, i) => renderRadios(label, i + start))}
                 </div>
-              ))}
-            </div>
-          </section>
-        ))}
+              </section>
+            );
+          })}
 
-        {/* Video Upload */}
-        <div className="mb-4">
-          <label className="block mb-1 text-gray-700 font-medium">Upload Video</label>
-          <input
-            type="file"
-            accept="video/*"
-            onChange={(e) => setVideoFile(e.target.files[0])}
-            className="block w-full border border-gray-300 rounded px-3 py-2 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-          />
-          {videoFile && <p className="mt-2 text-sm text-gray-600">Selected: {videoFile.name}</p>}
+          {[{
+            title: "Tread Depth (1/32\")", fields: textFields.slice(0, 7), offset: 0
+          }, {
+            title: "Abnormal Wear Pattern", fields: textFields.slice(7, 11), offset: 7
+          }, {
+            title: "Brake Lining (mm)", fields: textFields.slice(11), offset: 11
+          }].map((section, secIdx) => (
+            <section key={secIdx}>
+              <h3 className="underline text-lg font-medium mb-3">{section.title}</h3>
+              <div className="grid grid-cols-1 gap-4">
+                {section.fields.map((label, i) => (
+                  <div key={i + section.offset} className="flex flex-col">
+                    <label className="text-gray-700 mb-1">{label}</label>
+                    <input
+                      type="text"
+                      value={texts[i + section.offset]}
+                      onChange={(e) => handleTextChange(i + section.offset, e)}
+                      className="border rounded px-3 py-2 w-full"
+                      placeholder={label}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+
+          <div className="mb-4">
+            <label className="block mb-1 text-gray-700 font-medium">Upload Video</label>
+            <input
+              type="file"
+              accept="video/*"
+              onChange={(e) => setVideoFile(e.target.files[0])}
+              className="block w-full border border-gray-300 rounded px-3 py-2 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            />
+            {videoFile && <p className="mt-2 text-sm text-gray-600">Selected: {videoFile.name}</p>}
+          </div>
+
+          <button type="submit" className="w-full sm:w-auto mt-6 bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded">
+            {editing ? 'Update Inspection' : 'Submit Inspection'}
+          </button>
         </div>
+      </form>
 
-        <button type="submit" className="w-full sm:w-auto mt-6 bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded">
-          {editing ? 'Update Inspection' : 'Submit Inspection'}
-        </button>
-      </div>
-    </form>
+      {loading && (
+        <div className="fixed inset-0 bg-transparent flex items-center justify-center z-50">
+          <div className="w-16 h-16 border-4 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
+        </div>
+      )}
+
+
+    </div>
   );
 };
 

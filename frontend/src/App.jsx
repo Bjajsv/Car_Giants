@@ -1,15 +1,18 @@
 import React from 'react'
-import TopNavbar from './components/TopNavbar'
-import BottomNavbar from './components/BottomNavbar'
-import InspectionReport from './components/InspectionReport'
+import { Routes, Route } from 'react-router-dom';
+import HomePage from './pages/HomePage';
+import CompletePage from './pages/CompletePage';
+
 
 const App = () => {
   return (
-    <div className='app'>
-      <TopNavbar/>
-      <InspectionReport />
-      <BottomNavbar/>
-    </div>
+    <>
+      <Routes>
+        <Route  path='/:id' element={<HomePage />}/>
+        <Route  path='/:id/complete-page' element={<CompletePage />}/>
+        <Route  path='*' element={<div>NOT FOUND</div>}/>
+      </Routes>
+    </>
   )
 }
 

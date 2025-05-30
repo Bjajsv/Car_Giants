@@ -6,6 +6,7 @@ import { IoClose } from 'react-icons/io5';
 import { FaTrash, FaPen } from 'react-icons/fa';
 import AddCar from './AddCar';
 import { AdminContext } from '../../context/AdminContext';
+import { toast } from 'react-toastify';
 
 const Cars = () => {
   const [cars, setCars] = useState([]);
@@ -19,7 +20,7 @@ const Cars = () => {
   const [carToDelete, setCarToDelete] = useState(null);
   const [openDropdownId, setOpenDropdownId] = useState(null);
 
-  const { backendUrl } = useContext(AdminContext);
+  const { backendUrl,aToken } = useContext(AdminContext);
   const dropdownRef = useRef(null);
   const modalRef = useRef(null);
   const deleteDialogRef = useRef(null);
@@ -60,7 +61,7 @@ const Cars = () => {
   const fetchCars = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(backendUrl + '/api/user/get-cars');
+      const res = await axios.get(backendUrl + '/api/user/get-cars',{headers:{aToken}});
       if (res.data.success) {
         setCars(res.data.cars);
         setFiltered(res.data.cars);
@@ -106,8 +107,9 @@ const Cars = () => {
   const confirmDelete = async () => {
     if (!carToDelete) return;
     try {
-      const res = await axios.delete(`${backendUrl}/api/user/delete-car/${carToDelete._id}`);
+      const res = await axios.delete(`${backendUrl}/api/user/delete-car/${carToDelete._id}`,{headers:{aToken}});
       if (res.data.success) {
+        toast.success('Car deleted');
         setShowDeleteConfirm(false);
         setCarToDelete(null);
         fetchCars();
@@ -172,7 +174,7 @@ const Cars = () => {
                 <td className="px-4 py-2">{item.model}</td>
                 <td className="px-4 py-2">{item.year}</td>
                 <td className="px-4 py-2">{item.plateNo}</td>
-                <td className="px-4 py-2">{item.owner?.name}</td>
+                <td className="px-4 py-2">{item?.owner?.name || 'N/A'}</td>
                 <td className="px-4 py-2">
                   <div className="flex items-center gap-2">
                     <span className={`text-xs font-semibold ${item.status ? 'text-teal-600' : 'text-red-500'}`}>

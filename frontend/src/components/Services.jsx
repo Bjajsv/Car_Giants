@@ -1,14 +1,24 @@
 import { IoCheckmarkCircle } from "react-icons/io5";
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaRegCheckSquare } from "react-icons/fa";
 import { FaExclamationCircle } from "react-icons/fa";
+import { useParams } from 'react-router-dom';
+import { ClientContext } from '../context/ClientContext';
+import { ClipLoader } from 'react-spinners';
+import { FaCircleExclamation } from "react-icons/fa6";
+import axios from 'axios'
 
 const Services = () => {
 
     const [isOpen, setIsOpen] = useState(false);
     const dialogRef = useRef(null);
     const navigate = useNavigate();
+    const { id } = useParams()
+    const { backendUrl } = useContext(ClientContext);
+    const [inspection, setInspection] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -26,8 +36,31 @@ const Services = () => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [isOpen]);
 
+    useEffect(() => {
+        const fetchInspection = async () => {
+            try {
+                const res = await axios.get(`${backendUrl}/api/client/get-inspection/${id}`);
+                if (res.data.success) {
+                    setInspection(res.data.inspection);
+                } else {
+                    setError(res.data.message || 'Failed to fetch inspection');
+                }
+            } catch (err) {
+                console.error(err);
+                setError('Server error while fetching inspection');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchInspection();
+    }, [backendUrl, id]);
 
 
+
+    if (loading) return <div className="flex justify-center mt-10"><ClipLoader /></div>;
+    if (error) return <div className="text-red-500 text-center mt-10">{error}</div>;
+    if (!inspection) return null;
 
 
 
@@ -139,10 +172,10 @@ const Services = () => {
                     <div className="overlay">
                         <div className="dialog-box" ref={dialogRef}>
                             <h2>Multi-point vehicle inspection report </h2>
-                            <p>2019 LEXUS RX 350 L AWD</p>
+                            <p>{inspection.car.year} {inspection.car.make} {inspection.car.model}</p>
                             <div className='video-wrapper'>
                                 <video controls>
-                                    <source src='videos/inspection-video' type='video/mp4' />
+                                    <source src={inspection.inspectionVideo} type='video/mp4' />
                                     inspection video
                                 </video>
                             </div>
@@ -152,78 +185,187 @@ const Services = () => {
                                     <div className="checklist-container">
                                         <p> Interior / Exterior</p>
                                         <hr />
-
-                                        <div className="checklist-item">
-                                            <FaRegCheckSquare className="check-icon" />
-                                            <div className="item-text">
-                                                <div className="main-text">Bulbs and Lights</div>
-                                                <p className="status-text">passed</p>
+                                        {inspection.inspection1 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Bulbs and Lights</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
                                             </div>
-                                        </div>
+                                        ) :
 
-                                        <div className="checklist-item">
-                                            <FaRegCheckSquare className="check-icon" />
-                                            <div className="item-text">
-                                                <div className="main-text">Windshield Washer Spray / Wiper Operation / <br />Wiper Blades / Including Rear (if applicable)</div>
-                                                <p className="status-text">passed</p>
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Bulbs and Lights</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
                                             </div>
-                                        </div>
 
-                                        <div className="checklist-item">
-                                            <FaRegCheckSquare className="check-icon" />
-                                            <div className="item-text">
-                                                <div className="main-text">Windshield / Window Condition</div>
-                                                <p className="status-text">passed</p>
-                                            </div>
-                                        </div>
+                                        }
 
-                                        <div className="checklist-item">
-                                            <FaRegCheckSquare className="check-icon" />
-                                            <div className="item-text">
-                                                <div className="main-text">Upholstery / Carpet / Floor Mats / Mirrors / Trim</div>
-                                                <p className="status-text">passed</p>
+                                        {inspection.inspection2 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Windshield Washer Spray / Wiper Operation / <br />Wiper Blades / Including Rear (if applicable)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
                                             </div>
-                                        </div>
+                                        ) :
 
-                                        <div className="checklist-item">
-                                            <FaRegCheckSquare className="check-icon" />
-                                            <div className="item-text">
-                                                <div className="main-text">Emergency Brake Adjustment</div>
-                                                <p className="status-text">passed</p>
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Windshield Washer Spray / Wiper Operation / <br />Wiper Blades / Including Rear (if applicable)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
                                             </div>
-                                        </div>
 
-                                        <div className="checklist-item">
-                                            <FaRegCheckSquare className="check-icon" />
-                                            <div className="item-text">
-                                                <div className="main-text">Horn Operation</div>
-                                                <p className="status-text">passed</p>
-                                            </div>
-                                        </div>
+                                        }
 
-                                        <div className="checklist-item">
-                                            <FaRegCheckSquare className="check-icon" />
-                                            <div className="item-text">
-                                                <div className="main-text">Fuel Tank Cap Gasket</div>
-                                                <p className="status-text">passed</p>
-                                            </div>
-                                        </div>
 
-                                        <div className="checklist-item">
-                                            <FaRegCheckSquare className="check-icon" />
-                                            <div className="item-text">
-                                                <div className="main-text">Clutch Operation (if equipped)</div>
-                                                <p className="status-text">passed</p>
+                                        {inspection.inspection3 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Windshield / Window Condition</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
                                             </div>
-                                        </div>
+                                        ) :
 
-                                        <div className="checklist-item">
-                                            <FaRegCheckSquare className="check-icon" />
-                                            <div className="item-text">
-                                                <div className="main-text">Cabin/HEPA Filter (if equipped)</div>
-                                                <p className="status-text">passed</p>
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Windshield / Window Condition</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
                                             </div>
-                                        </div>
+
+                                        }
+
+
+                                        {inspection.inspection4 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Upholstery / Carpet / Floor Mats / Mirrors / Trim</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Upholstery / Carpet / Floor Mats / Mirrors / Trim</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                        {inspection.inspection5 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Emergency Brake Adjustment</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Emergency Brake Adjustment</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                        {inspection.inspection6 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Horn Operation</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Horn Operation</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                        {inspection.inspection7 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Fuel Tank Cap Gasket</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Fuel Tank Cap Gasket</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                        {inspection.inspection8 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Clutch Operation (if equipped)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Clutch Operation (if equipped)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                        {inspection.inspection9 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Cabin/HEPA Filter (if equipped)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Cabin/HEPA Filter (if equipped)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
 
                                     </div>
 
@@ -231,21 +373,322 @@ const Services = () => {
                                         <p> Battery Perfomance</p>
                                         <hr />
 
-                                        <div className="checklist-item">
-                                            <FaRegCheckSquare className="check-icon" />
-                                            <div className="item-text">
-                                                <div className="main-text">Battery Terminals / Cables / Mountings</div>
-                                                <p className="status-text">passed</p>
+                                        {inspection.inspection10 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Battery Terminals / Cables / Mountings</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
                                             </div>
-                                        </div>
+                                        ) :
 
-                                        <div className="checklist-item">
-                                            <FaRegCheckSquare className="check-icon" />
-                                            <div className="item-text">
-                                                <div className="main-text">Check Condition of Battery (Storage Capacity Test if <br /> Applicable)</div>
-                                                <p className="status-text">passed</p>
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Battery Terminals / Cables / Mountings</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
                                             </div>
-                                        </div>
+
+                                        }
+
+                                        
+                                        {inspection.inspection11 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Check Condition of Battery (Storage Capacity Test if <br /> Applicable)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Check Condition of Battery (Storage Capacity Test if <br /> Applicable)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                    </div>
+
+                                    <div className="checklist-container">
+                                        <p> Under Hood</p>
+                                        <hr />
+
+                                        {inspection.inspection12 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Fluids: Oil / Coolant / Power Steering / Brake Fluid / Washer</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Fluids: Oil / Coolant / Power Steering / Brake Fluid / Washer</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                        
+                                        {inspection.inspection13 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Engine Air Filter</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Engine Air Filter</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                        
+                                        {inspection.inspection14 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Belts / Tensioners (condition and adjustment)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Belts / Tensioners (condition and adjustment)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                          {inspection.inspection15 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Cooling System Hoses / Heater Hoses / Air  Conditioning <br /> Hoses and Connections</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Cooling System Hoses / Heater Hoses / Air  Conditioning<br /> Hoses and Connections</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                          {inspection.inspection16 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Radiator Core / Air Conditioning Condenser (if <br />equipped)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Radiator Core / Air Conditioning Condenser (if <br />equipped)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                    </div>
+
+                                     <div className="checklist-container">
+                                        <p> Under Vehicle</p>
+                                        <hr />
+
+                                        {inspection.inspection17 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Shock Absorbers / Suspension</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Shock Absorbers / Suspension</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                        
+                                        {inspection.inspection18 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Steering Gear Box / Linkage and Boots / Ball Joints / <br /> Dust Covers</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Steering Gear Box / Linkage and Boots / Ball Joints / <br /> Dust Covers</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                        
+                                        {inspection.inspection19 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Muffler / Exhaust Pipes / Mountings</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Muffler / Exhaust Pipes / Mountings</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                          {inspection.inspection20 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Engine Oil and/or Fluid Leaks</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Engine Oil and/or Fluid Leaks</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                          {inspection.inspection21 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Drive Shaft Boots / Constant Velocity Boots / U- <br />joints / Transmission Linkage (if equipped)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Drive Shaft Boots / Constant Velocity Boots / U- <br />joints / Transmission Linkage (if equipped)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                         {inspection.inspection22 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Transmission / Differential / Transfer Case (Check <br /> Fluid Level, Fluid Condition and Fluid Leaks)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Transmission / Differential / Transfer Case (Check <br /> Fluid Level, Fluid Condition and Fluid Leaks)</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                        {inspection.inspection23 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Fuel Lines and Connections / Fuel Tank Band / Fuel <br /> Tank Vapor Vent System Hoses</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Fuel Lines and Connections / Fuel Tank Band / Fuel <br /> Tank Vapor Vent System Hoses</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                         {inspection.inspection24 === 'passed' ? (
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
+                                                <div >
+                                                    <div className="text-base font-medium">Inspect Nuts and Bolts on Body Chassis</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">passed</p>
+                                                </div>
+                                            </div>
+                                        ) :
+
+                                            <div className="flex items-start gap-3 mb-5">
+                                                <FaCircleExclamation className='h-[24px] w-[24px] text-red-500' />
+                                                <div >
+                                                    <div className="text-base font-medium">Inspect Nuts and Bolts on Body Chassis</div>
+                                                    <p className="text-[0.85rem] text-[#ccc]">failed</p>
+                                                </div>
+                                            </div>
+
+                                        }
 
                                     </div>
 

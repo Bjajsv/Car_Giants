@@ -1,11 +1,41 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useContext} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaPhoneAlt } from "react-icons/fa";
+import { ClientContext } from '../context/ClientContext';
+import { ClipLoader } from 'react-spinners';
+import {useParams} from 'react-router-dom';
+import axios from 'axios'
+
 
 const BottomNavbarComplete = () => {
     const [isOpen, setIsOpen] = useState(false);
     const dialogRef = useRef(null);
     const navigate = useNavigate();
+    const { id } = useParams()
+    const { backendUrl } = useContext(ClientContext);
+    const [inspection, setInspection] = useState(null)
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        const fetchInspection = async () => {
+            try {
+                const res = await axios.get(`${backendUrl}/api/client/get-inspection/${id}`);
+                if (res.data.success) {
+                    setInspection(res.data.inspection);
+                } else {
+                    setError(res.data.message || 'Failed to fetch inspection');
+                }
+            } catch (err) {
+                console.error(err);
+                setError('Server error while fetching inspection');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchInspection();
+    }, [backendUrl, id]);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -22,6 +52,10 @@ const BottomNavbarComplete = () => {
 
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [isOpen]);
+
+    if (loading) return <div className="flex justify-center mt-10"><ClipLoader /></div>;
+    if (error) return <div className="text-red-500 text-center mt-10">{error}</div>;
+    if (!inspection) return null;
 
 
     return (
@@ -48,7 +82,7 @@ const BottomNavbarComplete = () => {
                             </div>
 
                             <div className="card">
-                                <h3>Elizabeth,</h3>
+                                <h3>{inspection.car.owner.name},</h3>
                                 <p>We are proceeding with your requested services.</p>
                                 <p>During our Multi-Point Inspection we found additional services your vehicle may require.</p>
                                 <p>These services can be completed during your current appointment if you provide the approval to proceed with the work.</p>
