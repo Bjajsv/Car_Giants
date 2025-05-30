@@ -34,9 +34,12 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
   const [selectedCarId, setSelectedCarId] = useState('');
   const [cars, setCars] = useState([]);
   const [loading, setLoading] = useState(false);
-  const { backendUrl, aToken } = useContext(AdminContext);
+  const { backendUrl } = useContext(AdminContext);
   const { dToken } = useContext(UserContext);
 
+
+
+  // Fetch cars 
   useEffect(() => {
     const fetchCars = async () => {
       try {
@@ -51,21 +54,35 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
     fetchCars();
   }, [backendUrl]);
 
+  // Prefill form fields if editing
   useEffect(() => {
-    if (editing && inspection) {
-      setSelectedCarId(inspection.car || '');
-      setRadios(Array.isArray(inspection.radios) && inspection.radios.length === radioItems.length
-        ? inspection.radios : radioItems.map(() => 'passed'));
-      setTexts(Array.isArray(inspection.texts) && inspection.texts.length === textFields.length
-        ? inspection.texts : textFields.map(() => ''));
-      setVideoFile(null);
-    } else {
-      setSelectedCarId('');
-      setRadios(radioItems.map(() => 'passed'));
-      setTexts(textFields.map(() => ''));
-      setVideoFile(null);
+  if (editing && inspection) {
+    // Prefill radios from inspection1 to inspection24
+    const newRadios = radioItems.map((_, i) => inspection[`inspection${i + 1}`] || 'passed');
+
+    // Prefill texts from inspection25 to inspection39
+    const newTexts = textFields.map((_, i) => inspection[`inspection${i + 25}`] || '');
+
+    setRadios(newRadios);
+    setTexts(newTexts);
+    setSelectedCarId(inspection.car?._id || '');
+    setVideoFile(null); // file inputs cannot be prefilled
+  } else {
+    setRadios(radioItems.map(() => 'passed'));
+    setTexts(textFields.map(() => ''));
+    setSelectedCarId('');
+    setVideoFile(null);
+  }
+}, [editing, inspection]);
+
+
+  // Prefill selected car id after cars load
+  useEffect(() => {
+    if (editing && inspection?.car && cars.length > 0) {
+      const carId = typeof inspection.car === 'object' ? inspection.car._id : inspection.car;
+      setSelectedCarId(carId);
     }
-  }, [editing, inspection]);
+  }, [editing, inspection, cars]);
 
   const handleRadioChange = (index, value) => {
     const updated = [...radios];
@@ -81,6 +98,10 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!selectedCarId) {
+      toast.error('Please select a car.');
+      return;
+    }
     setLoading(true);
     const formData = new FormData();
     formData.append('car', selectedCarId);
@@ -141,8 +162,6 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
 
   return (
     <div className="relative">
-
-
       <form onSubmit={handleSubmit} className="mx-4 sm:mx-auto sm:max-w-4xl">
         <h2 className="mb-4 text-2xl font-semibold text-center">
           {editing ? 'Edit Inspection' : 'Do Inspection'}
@@ -156,19 +175,20 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
                 value: car._id,
                 label: `${car.make} ${car.model} ${car.plateNo}`,
               }))}
-              value={cars
-                .map((car) => ({
-                  value: car._id,
-                  label: `${car.make} ${car.model} ${car.plateNo}`,
-                }))
-                .find((option) => option.value === selectedCarId) || null}
+              value={
+                cars
+                  .map((car) => ({
+                    value: car._id,
+                    label: `${car.make} ${car.model} ${car.plateNo}`,
+                  }))
+                  .find((option) => option.value === selectedCarId) || null
+              }
               onChange={(selected) => setSelectedCarId(selected ? selected.value : '')}
               placeholder="-- Choose a Car --"
               isClearable
             />
           </div>
 
-          {/* Render Sections */}
           {[0, 9, 11, 16].map((start, index) => {
             const end = [9, 11, 16, 24][index];
             const sectionTitles = [
@@ -185,11 +205,11 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
           })}
 
           {[{
-            title: "Tread Depth (1/32\")", fields: textFields.slice(0, 7), offset: 0
+            title: 'Tread Depth (1/32")', fields: textFields.slice(0, 7), offset: 0
           }, {
-            title: "Abnormal Wear Pattern", fields: textFields.slice(7, 11), offset: 7
+            title: 'Abnormal Wear Pattern', fields: textFields.slice(7, 11), offset: 7
           }, {
-            title: "Brake Lining (mm)", fields: textFields.slice(11), offset: 11
+            title: 'Brake Lining (mm)', fields: textFields.slice(11), offset: 11
           }].map((section, secIdx) => (
             <section key={secIdx}>
               <h3 className="underline text-lg font-medium mb-3">{section.title}</h3>
@@ -218,10 +238,20 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
               onChange={(e) => setVideoFile(e.target.files[0])}
               className="block w-full border border-gray-300 rounded px-3 py-2 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
             />
+            {editing && inspection?.videoUrl && (
+              <video controls className="w-full mt-3 rounded shadow">
+                <source src={inspection.videoUrl} type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+            )}
             {videoFile && <p className="mt-2 text-sm text-gray-600">Selected: {videoFile.name}</p>}
           </div>
 
-          <button type="submit" className="w-full sm:w-auto mt-6 bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded">
+          <button
+            type="submit"
+            className="w-full sm:w-auto mt-6 bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded"
+            disabled={loading}
+          >
             {editing ? 'Update Inspection' : 'Submit Inspection'}
           </button>
         </div>
@@ -232,8 +262,6 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
           <div className="w-16 h-16 border-4 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
         </div>
       )}
-
-
     </div>
   );
 };

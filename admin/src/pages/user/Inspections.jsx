@@ -20,7 +20,7 @@ const Inspections = () => {
   const [inspectionToDelete, setInspectionToDelete] = useState(null);
   const [openDropdownId, setOpenDropdownId] = useState(null);
 
-  const { backendUrl,frontendUrl, formatWithOrdinal } = useContext(AdminContext);
+  const { backendUrl, frontendUrl, formatWithOrdinal } = useContext(AdminContext);
   const dropdownRef = useRef(null);
   const modalRef = useRef(null);
   const deleteDialogRef = useRef(null);
@@ -172,12 +172,43 @@ const Inspections = () => {
                 className="px-4 py-2 text-blue-500 cursor-pointer hover:underline"
                 onClick={() => {
                   const url = `${frontendUrl}/${item._id}`;
+                  const messageText = `Hi from Car Giants: ${url}`;
+                  const encodedMessage = encodeURIComponent(messageText);
+
                   navigator.clipboard.writeText(url);
                   toast.success("Link copied to clipboard");
+
+                  const rawPhone = item?.car?.owner?.phone;
+
+                  if (!rawPhone) {
+                    toast.error("Owner phone number not available.");
+                    return;
+                  }
+
+                  let formattedPhone = rawPhone.trim();
+
+                  // Normalize to international format
+                  if (/^07\d{8}$/.test(formattedPhone)) {
+                    formattedPhone = '254' + formattedPhone.slice(1);
+                  } else if (formattedPhone.startsWith('+')) {
+                    formattedPhone = formattedPhone.slice(1);
+                  }
+
+                  // Final validation
+                  if (!/^2547\d{8}$/.test(formattedPhone)) {
+                    toast.error("Invalid phone number format.");
+                    return;
+                  }
+
+                  const whatsappUrl = `https://wa.me/${formattedPhone}?text=${encodedMessage}`;
+                  window.open(whatsappUrl, '_blank');
                 }}
               >
                 Copy Link
               </td>
+
+
+
               <td className="px-4 py-2 relative">
                 <button
                   className="p-2 hover:bg-gray-200 rounded"

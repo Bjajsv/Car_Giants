@@ -49,7 +49,7 @@ const AddCar = ({ car, onSave }) => {
 
   const fetchClients = async () => {
     try {
-      const res = await axios.get(`${backendUrl}/api/user/get-clients`);
+      const res = await axios.get(`${backendUrl}/api/user/get-clients`,{headers:{aToken}});
       if (res.data.success) {
         setClients(res.data.clients);
       }

@@ -131,44 +131,49 @@ const updateClient = async (req, res) => {
 //API for adding car
 
 const addCar = async (req, res) => {
+  try {
+    const { make, model, year, plateNo, owner } = req.body;
 
-    try {
-
-        const { make, model, year, plateNo, owner } = req.body;
-
-        //checking for all data to add car
-        if (!make || !model || !year || !plateNo || !owner) {
-            return res.json({ success: false, message: "Missing details" })
-        }
-
-        // 2️ Ensure `owner` is a valid ObjectId and the client exists
-        if (!mongoose.Types.ObjectId.isValid(owner)) {
-            return res.status(400).json({ success: false, message: 'Invalid client ID format' });
-        }
-        const client = await clientModel.findById(owner);
-        if (!client) {
-            return res.status(404).json({ success: false, message: 'Client not found' });
-        }
-
-
-        const carData = {
-            make, model, year, plateNo, owner
-        }
-
-
-        const newCar = new carModel(carData);
-        await newCar.save()
-
-        res.json({ success: true, message: "Car added" })
-
-
-
-    } catch (error) {
-        console.log(error);
-        res.json({ success: false, message: error.message })
+    // Check for all required fields
+    if (!make || !model || !year || !plateNo || !owner) {
+      return res.status(400).json({ success: false, message: "Missing details" });
     }
 
-}
+    // Ensure owner is a valid ObjectId
+    if (!mongoose.Types.ObjectId.isValid(owner)) {
+      return res.status(400).json({ success: false, message: "Invalid client ID format" });
+    }
+
+    // Ensure client exists
+    const client = await clientModel.findById(owner);
+    if (!client) {
+      return res.status(404).json({ success: false, message: "Client not found" });
+    }
+
+    // Check if plateNo is already taken
+    const existingCar = await carModel.findOne({ plateNo: plateNo.trim().toUpperCase() });
+    if (existingCar) {
+      return res.status(409).json({ success: false, message: "A car with this plate number already exists" });
+    }
+
+    const carData = {
+      make,
+      model,
+      year,
+      plateNo: plateNo.trim().toUpperCase(),
+      owner
+    };
+
+    const newCar = new carModel(carData);
+    await newCar.save();
+
+    res.json({ success: true, message: "Car added" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 
 //API for updating car
 
@@ -391,7 +396,7 @@ const getInspections = async (req, res) => {
             select:'make model plateNo',
             populate: {
                 path: 'owner',
-                select:'name',
+                select:'name phone',
                 model: 'client' 
             }
         }).populate('user' ,'name').sort({ createdAt: -1 });

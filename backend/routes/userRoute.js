@@ -11,7 +11,7 @@ userRouter.post('/login',loginUser);
 userRouter.post('/add-client',authAdmin, addClient)
 userRouter.post('/add-car',authAdmin, addCar)
 userRouter.get('/get-clients',authAdmin, getClients)
-userRouter.get('/get-cars',authAdmin, getCars)
+userRouter.get('/get-cars', getCars)
 userRouter.get('/get-client-cars', getCarsByClient)
 userRouter.delete('/delete-client/:id',authAdmin, deleteClient);
 userRouter.delete('/delete-car/:id',authAdmin, deleteCar);

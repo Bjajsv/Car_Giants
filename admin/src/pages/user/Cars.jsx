@@ -161,7 +161,7 @@ const Cars = () => {
         <table className="min-w-full bg-white shadow-lg border rounded text-sm">
           <thead className="bg-gray-100 text-gray-700">
             <tr>
-              {['SR No.', 'Make', 'Model', 'Year', 'No Plate', 'Owner', 'Status', 'Action'].map((heading, idx) => (
+              {['SR No.', 'Make', 'Model', 'Year', 'No Plate', 'Owner',  'Action'].map((heading, idx) => (
                 <th key={idx} className="px-4 py-2 text-left whitespace-nowrap">{heading}</th>
               ))}
             </tr>
@@ -175,24 +175,6 @@ const Cars = () => {
                 <td className="px-4 py-2">{item.year}</td>
                 <td className="px-4 py-2">{item.plateNo}</td>
                 <td className="px-4 py-2">{item?.owner?.name || 'N/A'}</td>
-                <td className="px-4 py-2">
-                  <div className="flex items-center gap-2">
-                    <span className={`text-xs font-semibold ${item.status ? 'text-teal-600' : 'text-red-500'}`}>
-                      {item.status ? 'ACTIVE' : 'INACTIVE'}
-                    </span>
-                    <label className="inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={item.status}
-                        onChange={() => toggleStatus(idx)}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:bg-blue-600 relative">
-                        <div className="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-all peer-checked:translate-x-5"></div>
-                      </div>
-                    </label>
-                  </div>
-                </td>
                 <td className="px-4 py-2 relative">
                   <button
                     className="p-2 hover:bg-gray-200 rounded"
