@@ -21,6 +21,7 @@ import Quotations from './pages/user/Quotations'
 import AddInspection from './pages/user/AddInspection'
 import Inspections from './pages/user/Inspections'
 import QuoteView from './pages/user/QuoteView'
+import AddMakeModel from './pages/Admin/AddMakeModel'
 
 const App = () => {
 
@@ -65,6 +66,7 @@ const App = () => {
             <Route path='/quotations' element={<Quotations />} />
             <Route path='/clients' element={<Clients />} />
             <Route path="/quotations/:id/view" element={<QuoteView />} />
+            <Route path='/make-and-model' element={<AddMakeModel />} />
 
           </Routes>
         </div>

@@ -6,7 +6,8 @@ import { UserContext } from '../context/UserContext';
 import { FcInspection } from "react-icons/fc";
 import { RiChatQuoteLine } from "react-icons/ri";
 import { FaCar } from "react-icons/fa";
-
+import { IoLogoModelS } from "react-icons/io";
+import { FaUsers } from "react-icons/fa6";
 const Sidebar = () => {
 
    const {aToken} = useContext(AdminContext);
@@ -31,7 +32,7 @@ const Sidebar = () => {
             </NavLink>
 
              <NavLink className={({isActive})=> `flex items-center gap-3 py-3.5 px-3 md:px-9 md:min-w-72 cursor-pointer ${isActive ? 'bg-[#F2F3FF] border-r-4 border-primary' : ''}`} to={'/clients'}>
-                <img src={assets.people_icon} alt="" />
+               <FaUsers className='text-3xl' />
                 <p className='hidden md:block'>Clients </p>
             </NavLink>
 
@@ -43,6 +44,11 @@ const Sidebar = () => {
              <NavLink className={({isActive})=> `flex items-center gap-3 py-3.5 px-3 md:px-9 md:min-w-72 cursor-pointer ${isActive ? 'bg-[#F2F3FF] border-r-4 border-primary' : ''}`} to={'/quotations'}>
                 <RiChatQuoteLine className='text-3xl' />
                 <p className='hidden md:block'> Quotations</p>
+            </NavLink>
+
+            <NavLink className={({isActive})=> `flex items-center gap-3 py-3.5 px-3 md:px-9 md:min-w-72 cursor-pointer ${isActive ? 'bg-[#F2F3FF] border-r-4 border-primary' : ''}`} to={'/make-and-model'}>
+                <IoLogoModelS className='text-3xl' />
+                <p className='hidden md:block'>Make & Model</p>
             </NavLink>
         </ul>
 

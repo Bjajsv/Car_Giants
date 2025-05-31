@@ -21,10 +21,10 @@ userRouter.post('/add-inspection',authUser,upload.single('videoFile'), addInspec
 userRouter.get('/get-inspections', getInspections)
 userRouter.put('/update-inspection/:id',authUser, upload.single('videoFile'), updateInspection);
 userRouter.delete('/delete-inspection/:id',deleteInspection);
-userRouter.post('/add-quotation',authUser, addQuotation);
+userRouter.post('/add-quotation',authAdmin, addQuotation);
 userRouter.get('/get-quotations', getQuotations);
 userRouter.delete('/delete-quotation/:id', deleteQuotation);
-userRouter.put('/update-quotation/:id', authUser, updateQuotation);
+userRouter.put('/update-quotation/:id', authAdmin, updateQuotation);
 userRouter.get('/get-quote/:id', getQuotationById);
 
 

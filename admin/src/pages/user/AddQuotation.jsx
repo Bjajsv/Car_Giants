@@ -10,7 +10,7 @@ import QuoteView from './QuoteView';
 
 const AddQuotation = ({ quotation, onSave, fetchQuotations }) => {
   const isEditMode = Boolean(quotation);
-  const { backendUrl } = useContext(AdminContext);
+  const { backendUrl,aToken } = useContext(AdminContext);
   const { dToken } = useContext(UserContext);
 
   const [clients, setClients] = useState([]);
@@ -46,7 +46,7 @@ const AddQuotation = ({ quotation, onSave, fetchQuotations }) => {
 
   const fetchClients = async () => {
     try {
-      const res = await axios.get(`${backendUrl}/api/user/get-clients`);
+      const res = await axios.get(`${backendUrl}/api/user/get-clients`,{headers:{aToken}});
       if (res.data.success) setClients(res.data.clients);
     } catch (error) {
       console.error('Error fetching clients:', error);
@@ -96,7 +96,7 @@ const AddQuotation = ({ quotation, onSave, fetchQuotations }) => {
     try {
       if (isEditMode) {
         console.log(`here is it :${quotation._id}`)
-        const res = await axios.put(`${backendUrl}/api/user/update-quotation/${quotation._id}`, payload, { headers: { dToken } });
+        const res = await axios.put(`${backendUrl}/api/user/update-quotation/${quotation._id}`, payload, { headers: { aToken } });
         if (res.data.success) {
           fetchQuotations();
           toast.success('Quotation updated successfully');
@@ -105,7 +105,7 @@ const AddQuotation = ({ quotation, onSave, fetchQuotations }) => {
           {/*   onSave();*/ }
         }
       } else {
-        const res = await axios.post(`${backendUrl}/api/user/add-quotation`, payload, { headers: { dToken } });
+        const res = await axios.post(`${backendUrl}/api/user/add-quotation`, payload, { headers: { aToken } });
         if (res.data.success) {
           fetchQuotations();
           toast.success('Quotation created successfully');

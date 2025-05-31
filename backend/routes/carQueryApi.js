@@ -1,56 +1,79 @@
-import express from 'express';
-import axios from 'axios';
+import express from 'express'
+import makeModel from '../models/makeModel.js';
+import modelsModel from '../models/modelModel.js';
 
-const vehicleRouter = express.Router();
+const vehicleRouter = express.Router()
 
-// Helper to fetch and deduplicate makes from multiple vehicle types
+// Get all makes from database
 vehicleRouter.get('/makes', async (req, res) => {
-  const types = ["passenger car", "truck", "bus", "truck tractor"];
-  const allMakes = new Map();
-
   try {
-    for (const type of types) {
-      const response = await axios.get(
-        `https://vpic.nhtsa.dot.gov/api/vehicles/GetMakesForVehicleType/${encodeURIComponent(
-          type
-        )}?format=json`
-      );
-
-      response.data.Results.forEach((make) => {
-        allMakes.set(make.MakeId, make.MakeName);
-      });
-    }
-
-    // Convert and sort the makes
-    const makes = Array.from(allMakes.entries())
-      .map(([id, name]) => ({ id, name }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-
+    const makes = await makeModel.find().sort({ name: 1 });
     res.json({ success: true, makes });
-  } catch (error) {
-    console.error('Error fetching makes from NHTSA:', error.message);
+  } catch (err) {
     res.status(500).json({ success: false, message: 'Failed to fetch makes' });
   }
 });
 
-// Get models for a specific make
-vehicleRouter.get('/models/:make', async (req, res) => {
-  const { make } = req.params;
+// Get models for a make
+vehicleRouter.get('/models/:makeName', async (req, res) => {
+  const { makeName } = req.params;
   try {
-    const response = await axios.get(
-      `https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/${encodeURIComponent(make)}?format=json`
-    );
+    // Find the make document by name (case-insensitive)
+    const makeDoc = await makeModel.findOne({ name: new RegExp(`^${makeName}$`, 'i') });
 
-    const models = response.data.Results.map((model) => ({
-      modelId: model.Model_ID,
-      modelName: model.Model_Name,
-    }));
+    if (!makeDoc) {
+      return res.status(404).json({ success: false, message: 'Make not found' });
+    }
+
+    // Use the ObjectId of the make to find related models
+    const models = await modelsModel.find({ make: makeDoc._id }).sort({ name: 1 });
 
     res.json({ success: true, models });
-  } catch (error) {
-    console.error('Error fetching models from NHTSA:', error.message);
+  } catch (err) {
+    console.error('Error fetching models:', err);
     res.status(500).json({ success: false, message: 'Failed to fetch models' });
   }
 });
+
+
+// Add a new make and model
+
+vehicleRouter.post('/make-and-model', async (req, res) => {
+  try {
+    const { makeName, modelName } = req.body;
+
+    // Step 1: Check if the make exists (case-insensitive)
+    let make = await makeModel.findOne({ name: new RegExp(`^${makeName}$`, 'i') });
+
+    // If the make does not exist, create it
+    if (!make) {
+      make = await makeModel.create({ name: makeName });
+    }
+
+    // Step 2: Check if the model under this make already exists
+    const existingModel = await modelsModel.findOne({
+      name: new RegExp(`^${modelName}$`, 'i'),
+      make: make._id,
+    });
+
+    if (existingModel) {
+      return res.status(409).json({
+        success: false,
+        message: 'Model already exists for this make',
+        make,
+        model: existingModel,
+      });
+    }
+
+    // Step 3: Add the new model
+    const model = await modelsModel.create({ name: modelName, make: make._id });
+
+    res.json({ success: true, make, model });
+  } catch (err) {
+    console.error('Error in /make-and-model:', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 
 export default vehicleRouter;

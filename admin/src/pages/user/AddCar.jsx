@@ -59,14 +59,9 @@ const AddCar = ({ car, onSave }) => {
   };
 
   const fetchMakes = async () => {
-    const cachedMakes = localStorage.getItem('car_makes');
+    
 
-    if (cachedMakes) {
-      setAllMakes(JSON.parse(cachedMakes));
-      return;
-    }
-
-    try {
+  try {
       const res = await axios.get(`${backendUrl}/api/car-query/makes`);
       if (res.data.success) {
         const formattedMakes = res.data.makes.map(m => ({
@@ -82,23 +77,16 @@ const AddCar = ({ car, onSave }) => {
   };
 
   const fetchModels = async (selectedMake) => {
-    const cacheKey = `car_models_${selectedMake.toLowerCase()}`;
-    const cachedModels = localStorage.getItem(cacheKey);
-
-    if (cachedModels) {
-      setAllModels(JSON.parse(cachedModels));
-      return;
-    }
 
     try {
       const res = await axios.get(`${backendUrl}/api/car-query/models/${selectedMake}`);
       if (res.data.success) {
         const formattedModels = res.data.models.map(m => ({
-          label: m.modelName,
-          value: m.modelName
+          label: m.name,
+          value: m.name
         }));
         setAllModels(formattedModels);
-        localStorage.setItem(cacheKey, JSON.stringify(formattedModels));
+        
       }
     } catch (error) {
       console.error('Error fetching models:', error);
