@@ -9,7 +9,6 @@ const App = () => {
     <>
       <Routes>
         <Route  path='/:id' element={<HomePage />}/>
-        <Route  path='/:id/complete-page' element={<CompletePage />}/>
         <Route  path='*' element={<div>NOT FOUND</div>}/>
       </Routes>
     </>

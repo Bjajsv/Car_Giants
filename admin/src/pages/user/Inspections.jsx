@@ -204,7 +204,7 @@ const Inspections = () => {
                   window.open(whatsappUrl, '_blank');
                 }}
               >
-                Copy Link
+                Share Link
               </td>
 
 
