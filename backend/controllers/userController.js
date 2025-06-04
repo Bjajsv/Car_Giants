@@ -699,6 +699,25 @@ const updateQuotation = async (req, res) => {
     }
 };
 
+//API for updating quotation status
+
+const updateQuotationStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    const updated = await quotationModel.findByIdAndUpdate(id, { status }, { new: true });
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Quotation not found' });
+    }
+
+    res.json({ success: true, quotation: updated });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+
 
 //API for deleting quotation
 const deleteQuotation = async (req, res) => {
@@ -727,4 +746,4 @@ const deleteQuotation = async (req, res) => {
 
 
 
-export { loginUser, addClient, addCar, getClients, getCars, deleteClient, addInspection, updateClient, updateCar, deleteCar, updateInspection, deleteInspection, addQuotation, getCarsByClient, getQuotations, deleteQuotation, updateQuotation , getInspections , getQuotationById}
+export { loginUser, addClient, addCar, getClients, getCars, deleteClient, addInspection, updateClient, updateCar, deleteCar, updateInspection, deleteInspection, addQuotation, getCarsByClient, getQuotations, deleteQuotation, updateQuotation , getInspections , getQuotationById,updateQuotationStatus}

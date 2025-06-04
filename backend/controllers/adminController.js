@@ -6,7 +6,8 @@ import inspectionModel from '../models/inspectionModel.js';
 import quotationModel from '../models/quotationModel.js';
 import clientModel from '../models/clientModel.js';
 import carModel from '../models/carModel.js';
-
+import adminModel from '../models/adminModel.js';
+import { comparePassword, hashPassword } from '../utils/hash.js';
 
 //API for adding user
 
@@ -57,29 +58,53 @@ const addUser = async (req, res) => {
 
 }
 
-//api for admin login
 
-const loginAdmin = async (req, res) => {
+ const registerAdmin = async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
 
-    try {
-
-        const { email, password } = req.body;
-
-        if (email === process.env.ADMIN_EMAIL && password === process.env.ADMIN_PASSWORD) {
-
-            const token = jwt.sign(email + password, process.env.JWT_SECRET);
-            res.json({ success: true, token })
-
-        } else {
-            res.json({ success: false, message: "Invalid credentials" })
-        }
-
-
-    } catch (error) {
-        console.log(error);
-        res.json({ success: false, message: error.message })
+    const existing = await adminModel.findOne({ email });
+    if (existing) {
+      return res.status(400).json({ success: false, message: "Admin already exists" });
     }
-}
+
+    const hashed = await hashPassword(password);
+    const newAdmin = new adminModel({ name, email, password: hashed });
+    await newAdmin.save();
+
+    res.status(201).json({ success: true, message: "Admin created successfully" });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+
+//api for admin login
+ const loginAdmin = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const admin = await adminModel.findOne({ email });
+    if (!admin) {
+      return res.status(401).json({ success: false, message: "Admin not found" });
+    }
+
+    const isMatch = await comparePassword(password, admin.password);
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: "Invalid credentials" });
+    }
+
+    const token = jwt.sign({ id: admin._id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+
+    res.json({ success: true, token, admin: { id: admin._id, name: admin.name, email: admin.email } });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
 
 //API for getting users
 
@@ -241,4 +266,4 @@ const getAllCars = async (req, res) => {
     }
 }
 
-export { addUser, loginAdmin, getAllInspections, getAllQuotations, getAllClients, getTodayInspections, getUsers, deleteUser,updateUser,getAllCars }
+export { addUser, loginAdmin, getAllInspections, getAllQuotations, getAllClients, getTodayInspections, getUsers, deleteUser,updateUser,getAllCars,registerAdmin }

@@ -1,5 +1,5 @@
 import express from 'express'
-import { addUser, deleteUser, getAllCars, getAllClients, getAllInspections, getAllQuotations, getTodayInspections, getUsers, loginAdmin, updateUser } from '../controllers/adminController.js'
+import { addUser, deleteUser, getAllCars, getAllClients, getAllInspections, getAllQuotations, getTodayInspections, getUsers, loginAdmin, registerAdmin, updateUser } from '../controllers/adminController.js'
 import upload from '../middlewares/multer.js'
 import authAdmin from '../middlewares/authAdmin.js'
 
@@ -10,6 +10,7 @@ adminRouter.get('/get-users', getUsers)
 adminRouter.delete('/delete-user/:id', deleteUser)
 adminRouter.put('/update-user/:id', updateUser)
 adminRouter.post('/login', loginAdmin)
+adminRouter.post('/register',registerAdmin)
 adminRouter.get('/get-inspections', getAllInspections)
 adminRouter.get('/get-cars', getAllCars)
 adminRouter.get('/get-today-inspections', getTodayInspections)

@@ -21,7 +21,7 @@ const Quotations = () => {
   const [quotationToDelete, setQuotationToDelete] = useState(null);
   const [openDropdownId, setOpenDropdownId] = useState(null);
 
-  const { backendUrl,formatWithOrdinal } = useContext(AdminContext);
+  const { backendUrl, formatWithOrdinal } = useContext(AdminContext);
   const dropdownRef = useRef(null);
   const modalRef = useRef(null);
   const deleteDialogRef = useRef(null);
@@ -87,11 +87,7 @@ const Quotations = () => {
     }, 300);
   };
 
-  const toggleStatus = async (index) => {
-    const updated = [...cars];
-    updated[index].status = !updated[index].status;
-    setQuotations(updated);
-  };
+
 
   const openEditModal = (quotation) => {
     setEditingQuotation(quotation);
@@ -123,6 +119,26 @@ const Quotations = () => {
       toast.error(err.message);
     }
   };
+
+  const handleToggleStatus = async (id, currentStatus) => {
+  try {
+    const newStatus = currentStatus === 'approved' ? 'pending' : 'approved';
+    const res = await axios.put(`${backendUrl}/api/user/update-quotation-status/${id}`, {
+      status: newStatus
+    });
+
+    if (res.data.success) {
+      toast.success(`Status updated to ${newStatus}`);
+      fetchQuotations(); // Refresh data
+    } else {
+      toast.error('Failed to update status');
+    }
+  } catch (err) {
+    console.error('Status update error:', err);
+    toast.error('Something went wrong');
+  }
+};
+
 
   const onQuotationSaved = () => {
     setShowAddQuotation(false);
@@ -163,7 +179,7 @@ const Quotations = () => {
       <table className="min-w-full bg-white shadow-lg border rounded text-sm">
         <thead className="bg-gray-100 text-gray-700">
           <tr>
-            {['SR No.', 'Client', 'Quote No.', 'Car', 'Quote Total(KES)', 'Date', 'Added By', 'Action'].map((heading, idx) => (
+            {['SR No.', 'Client', 'Quote No.', 'Car', 'Quote Total(KES)', 'Date', 'Added By', 'Status', 'Action'].map((heading, idx) => (
               <th key={idx} className="px-4 py-2 text-left whitespace-nowrap">{heading}</th>
             ))}
           </tr>
@@ -178,6 +194,24 @@ const Quotations = () => {
               <td className="px-4 py-2">{item.total}</td>
               <td className="px-4 py-2">{formatWithOrdinal(item.date)}</td>
               <td className="px-4 py-2">{item?.user?.name || 'N/A'}</td>
+              <td className="px-4 py-2">
+                <label className="inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="sr-only"
+                    checked={item.status === 'approved'}
+                    onChange={() => handleToggleStatus(item._id, item.status)}
+                  />
+                  <div className={`w-11 h-6 rounded-full transition-colors ${item.status === 'approved' ? 'bg-green-500' : 'bg-gray-300'}`}>
+                    <div
+                      className={`w-5 h-5 bg-white rounded-full shadow transform transition-transform duration-300 ${item.status === 'approved' ? 'translate-x-5' : 'translate-x-1'}`}
+                    ></div>
+                  </div>
+                </label>
+                <span className="ml-2 text-sm">{item.status}</span>
+              </td>
+
+
               <td className="px-4 py-2 relative">
                 <button
                   className="p-2 hover:bg-gray-200 rounded"

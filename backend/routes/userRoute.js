@@ -1,4 +1,4 @@
-import { addCar, addClient, loginUser, getClients, getCars, deleteClient, addInspection, updateClient, updateCar, deleteCar, updateInspection, deleteInspection, getCarsByClient, getQuotations, addQuotation, deleteQuotation, updateQuotation, getInspections, getQuotationById } from "../controllers/userController.js"
+import { addCar, addClient, loginUser, getClients, getCars, deleteClient, addInspection, updateClient, updateCar, deleteCar, updateInspection, deleteInspection, getCarsByClient, getQuotations, addQuotation, deleteQuotation, updateQuotation, getInspections, getQuotationById, updateQuotationStatus } from "../controllers/userController.js"
 import express from 'express'
 import upload from '../middlewares/multer.js';
 import authUser from "../middlewares/authUser.js";
@@ -25,6 +25,7 @@ userRouter.post('/add-quotation',authAdmin, addQuotation);
 userRouter.get('/get-quotations', getQuotations);
 userRouter.delete('/delete-quotation/:id', deleteQuotation);
 userRouter.put('/update-quotation/:id', authAdmin, updateQuotation);
+userRouter.put('/update-quotation-status/:id',  updateQuotationStatus);
 userRouter.get('/get-quote/:id', getQuotationById);
 
 
