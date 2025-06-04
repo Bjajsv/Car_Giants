@@ -46,9 +46,9 @@ const InspectionReport = () => {
 
 
     return (
-        <div className='content'>
-            <div className='report'>
-                <h2>Multi-point vehicle inspection report </h2>
+        <div className='overflow-y-auto pt-[140px] px-4 pb-[80px] bg-[#f9f9f9] mb-36'>
+            <div className='bg-white p-4 rounded-lg shadow-sm my-[10px] mx-[2px]'>
+                <h2 className='"mt-[30px] text-[1.5rem]'>Multi-point vehicle inspection report </h2>
                 <p>{inspection.car.year} {inspection.car.make} {inspection.car.model}</p>
                 <div className='video-wrapper'>
                     <video controls>
@@ -58,7 +58,7 @@ const InspectionReport = () => {
                 </div>
                 <div className='services-required'>
                     <h3>Services Required</h3>
-                    <p>During our multi-point inspection we found additional services your vehicle may require. <span className='link'>Review Services</span>
+                    <p>During our multi-point inspection we found additional services your vehicle may require.
                     </p>
                     <div className='inspection-summary' >
                         <div className="flex items-center mt-4">

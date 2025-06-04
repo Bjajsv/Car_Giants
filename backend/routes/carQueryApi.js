@@ -42,7 +42,11 @@ vehicleRouter.post('/make-and-model', async (req, res) => {
   try {
     const { makeName, modelName } = req.body;
 
-    // Step 1: Check if the make exists (case-insensitive)
+    if (!makeName) {
+      return res.status(400).json({ success: false, message: 'Make name is required' });
+    }
+
+    //  Check if the make exists (case-insensitive)
     let make = await makeModel.findOne({ name: new RegExp(`^${makeName}$`, 'i') });
 
     // If the make does not exist, create it
@@ -50,7 +54,16 @@ vehicleRouter.post('/make-and-model', async (req, res) => {
       make = await makeModel.create({ name: makeName });
     }
 
-    // Step 2: Check if the model under this make already exists
+    // If no model is provided, just return the make
+    if (!modelName) {
+      return res.json({
+        success: true,
+        message: 'Make added successfully (no model provided)',
+        make,
+      });
+    }
+
+    //  Check if the model under this make already exists
     const existingModel = await modelsModel.findOne({
       name: new RegExp(`^${modelName}$`, 'i'),
       make: make._id,
@@ -65,7 +78,7 @@ vehicleRouter.post('/make-and-model', async (req, res) => {
       });
     }
 
-    // Step 3: Add the new model
+    //  Add the new model
     const model = await modelsModel.create({ name: modelName, make: make._id });
 
     res.json({ success: true, make, model });

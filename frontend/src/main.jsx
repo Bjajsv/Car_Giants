@@ -4,6 +4,9 @@ import './index.css'
 import App from './App.jsx'
 import ClientContextProvider from './context/ClientContext.jsx'
 import { BrowserRouter } from 'react-router-dom'
+import { Buffer } from 'buffer';
+window.Buffer = Buffer;
+
 
 
 

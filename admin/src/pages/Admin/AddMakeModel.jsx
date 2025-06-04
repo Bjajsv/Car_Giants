@@ -60,7 +60,6 @@ const AddMakeModel = ({ onSave, refreshVehicles }) => {
               name="modelName"
               value={formData.modelName}
               onChange={handleChange}
-              required
               className="w-full border px-3 py-2 rounded shadow-sm focus:outline-none focus:ring focus:ring-blue-200"
               placeholder="e.g. Corolla"
             />

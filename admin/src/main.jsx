@@ -6,6 +6,9 @@ import { BrowserRouter } from 'react-router-dom'
 import AdminContextProvider from './context/AdminContext.jsx'
 import UserContextProvider from './context/UserContext.jsx'
 import AppContextProvider from './context/AppContext.jsx'
+import { Buffer } from 'buffer';
+window.Buffer = Buffer;
+
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

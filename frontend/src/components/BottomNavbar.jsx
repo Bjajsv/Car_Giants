@@ -7,6 +7,7 @@ import { ClientContext } from '../context/ClientContext';
 import { ClipLoader } from 'react-spinners';
 import { FaRegCheckSquare } from "react-icons/fa";
 import { FaCircleExclamation } from "react-icons/fa6";
+import QuoteView from '../pages/QuoteView';
 
 const BottomNavbar = () => {
 
@@ -18,6 +19,8 @@ const BottomNavbar = () => {
     const [inspection, setInspection] = useState(null)
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [showQuote, setShowQuote] = useState(false);
+    const [quoteId, setQuoteId] = useState(null);
 
 
     useEffect(() => {
@@ -26,6 +29,7 @@ const BottomNavbar = () => {
                 const res = await axios.get(`${backendUrl}/api/client/get-inspection/${id}`);
                 if (res.data.success) {
                     setInspection(res.data.inspection);
+                    setQuoteId(res.data.quotation._id)
                 } else {
                     setError(res.data.message || 'Failed to fetch inspection');
                 }
@@ -64,17 +68,33 @@ const BottomNavbar = () => {
 
     return (
         <>
-            <div className='flex justify-between  p-2 bg-white shadow-[0_2px_5px_rgba(0,0,0,0.1)] z-10 fixed bottom-0 w-full   border-t border-gray-300 px-10 py-5'>
-                <a
-                    href="tel:+254711229429"
-                    className="flex items-center gap-2 px-5 py-3 text-base border border-[#ccc] rounded cursor-pointer bg-white"
-                >
-                    <FaPhoneAlt className="phone-icon" />
-                    <span>Call Us</span>
-                </a>
-                <button onClick={() => navigate(`/${id}/complete-page`)} className='view-button'>View Quote</button>
-                <button onClick={() => setIsOpen(true)} className='view-button'>Inspection Report</button>
+            <div className="fixed bottom-0 w-full z-10 bg-white shadow-[0_2px_5px_rgba(0,0,0,0.1)] border-t border-gray-300 px-4 py-4 md:px-10 md:py-5">
+                <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+                    <a
+                        href="tel:+254711229429"
+                        className="flex items-center justify-center gap-2 px-4 py-2 text-sm md:text-base border border-[#ccc] rounded bg-white cursor-pointer w-full md:w-auto"
+                    >
+                        <FaPhoneAlt className="phone-icon" />
+                        <span>Call Us</span>
+                    </a>
+
+                    <button
+                        onClick={() => setShowQuote(true)}
+                        className="bg-black text-white flex items-center justify-center px-5 py-3 rounded cursor-pointer w-full md:w-auto text-sm md:text-base"
+                    >
+                        View Quote
+                    </button>
+
+                    <button
+                        onClick={() => setIsOpen(true)}
+                        className="bg-black text-white flex items-center justify-center px-5 py-3 rounded cursor-pointer w-full md:w-auto text-sm md:text-base"
+                    >
+                        Inspection Report
+                    </button>
+                </div>
             </div>
+
+
 
             {/*-----Overall Inspection Report Dialog -----*/}
 
@@ -83,7 +103,7 @@ const BottomNavbar = () => {
                     <div className="overlay">
                         <div className="dialog-box" ref={dialogRef}>
                             <h2>Multi-point vehicle inspection report </h2>
-                            <p>{inspection.car.year} {inspection.car.make} {inspection.car.model}</p>
+                            <p className='font-semibold text-lg'>{inspection.car.year} {inspection.car.make} {inspection.car.model}</p>
                             <div className='video-wrapper'>
                                 <video controls>
                                     <source src={inspection.inspectionVideo} type='video/mp4' />
@@ -612,7 +632,7 @@ const BottomNavbar = () => {
                                         <hr />
 
 
-                                        {inspection.inspection25 > 3 ? (
+                                        {inspection.inspection25 > 2 ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
@@ -647,7 +667,7 @@ const BottomNavbar = () => {
 
                                         }
 
-                                        {inspection.inspection26 > 3 ? (
+                                        {inspection.inspection26 > 2 ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
@@ -682,7 +702,7 @@ const BottomNavbar = () => {
 
                                         }
 
-                                        {inspection.inspection27 > 3 ? (
+                                        {inspection.inspection27 > 2 ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
@@ -717,7 +737,7 @@ const BottomNavbar = () => {
 
                                         }
 
-                                        {inspection.inspection28 > 3 ? (
+                                        {inspection.inspection28 > 2 ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
@@ -753,7 +773,7 @@ const BottomNavbar = () => {
                                         }
 
 
-                                        {inspection.inspection29 > 3 ? (
+                                        {inspection.inspection29 > 2 ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
@@ -789,7 +809,7 @@ const BottomNavbar = () => {
                                         }
 
 
-                                        {inspection.inspection30 > 3 ? (
+                                        {(inspection.inspection30 <= 34 && inspection.inspection30 >= 30) ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
@@ -824,7 +844,7 @@ const BottomNavbar = () => {
 
                                         }
 
-                                        {inspection.inspection31 > 3 ? (
+                                        {(inspection.inspection31 <= 34 && inspection.inspection31 >= 30) ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
@@ -1017,7 +1037,7 @@ const BottomNavbar = () => {
                                         <hr />
 
 
-                                        {inspection.inspection36 > 3 ? (
+                                        {inspection.inspection36 > 3.2 ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
@@ -1052,7 +1072,7 @@ const BottomNavbar = () => {
 
                                         }
 
-                                        {inspection.inspection37 > 3 ? (
+                                        {inspection.inspection37 > 3.2 ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
@@ -1087,7 +1107,7 @@ const BottomNavbar = () => {
 
                                         }
 
-                                        {inspection.inspection38 > 3 ? (
+                                        {inspection.inspection38 > 3.2 ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
@@ -1122,7 +1142,7 @@ const BottomNavbar = () => {
 
                                         }
 
-                                        {inspection.inspection39 > 3 ? (
+                                        {inspection.inspection39 > 3.2 ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
@@ -1169,6 +1189,17 @@ const BottomNavbar = () => {
                 </div>
             )
             }
+
+            {/*-----Quote View  Dialog with download PDF option -----*/}
+            {showQuote && quoteId && (
+                <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[999] p-0 sm:p-8">
+
+                    <QuoteView quoteId={quoteId} onClose={() => setShowQuote(false)} />
+
+
+                </div>
+
+            )}
         </>
 
     )
