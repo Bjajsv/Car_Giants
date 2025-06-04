@@ -559,7 +559,7 @@ const getCarsByClient = async (req, res) => {
 const addQuotation = async (req, res) => {
     try {
         const { client, car, date, items, total } = req.body;
-        const userId = req.userId;
+        const userId = req.admin._id;
 
 
         // Validate required fields

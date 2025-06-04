@@ -16,7 +16,7 @@ const quotationSchema = new mongoose.Schema({
   date: { type: Date, required: true },
   items: [quotationDetailsSchema],
   total: { type: Number, required: true },
-  user: { type: mongoose.Schema.Types.ObjectId, ref: 'user', required: true },
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'admin', required: true },
 
 }, { timestamps: true, minimize: false });
 

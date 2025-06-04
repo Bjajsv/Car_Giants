@@ -8,6 +8,8 @@ import clientModel from '../models/clientModel.js';
 import carModel from '../models/carModel.js';
 import adminModel from '../models/adminModel.js';
 import { comparePassword, hashPassword } from '../utils/hash.js';
+import crypto from 'crypto';
+import sendEmail from '../utils/sendEmail.js';
 
 //API for adding user
 
@@ -57,6 +59,7 @@ const addUser = async (req, res) => {
     }
 
 }
+//API for adding admin
 
 
  const registerAdmin = async (req, res) => {
@@ -79,6 +82,75 @@ const addUser = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
+
+
+//API for requesting admin password reset
+
+
+
+ const requestPasswordReset = async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    const admin = await adminModel.findOne({ email });
+    if (!admin) {
+      return res.status(404).json({ success: false, message: 'Admin not found' });
+    }
+
+    const token = crypto.randomBytes(32).toString('hex');
+    admin.resetPasswordToken = token;
+    admin.resetPasswordExpires = Date.now() + 15 * 60 * 1000; // 15 minutes
+    await admin.save();
+
+    const resetLink = `${process.env.CLIENT_URL}/reset-password/${token}`;
+
+    await sendEmail(email, 'Password Reset Request', `
+      <p>You requested to reset your password.</p>
+      <p><a href="${resetLink}">Click here to reset your password</a></p>
+      <p>This link will expire in 15 minutes.</p>
+    `);
+
+    res.json({ success: true, message: 'Password reset email sent.' });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+
+
+//API for reseting admin password
+const resetPassword = async (req, res) => {
+  const { token } = req.params;
+  const { newPassword } = req.body;
+
+  try {
+    const admin = await adminModel.findOne({
+      resetPasswordToken: token,
+      resetPasswordExpires: { $gt: Date.now() },
+    });
+
+    if (!admin) {
+      return res.status(400).json({ success: false, message: 'Invalid or expired token' });
+    }
+
+    const hashed = await bcrypt.hash(newPassword, 10);
+    admin.password = hashed;
+    admin.resetPasswordToken = null;
+    admin.resetPasswordExpires = null;
+
+    await admin.save();
+
+    res.json({ success: true, message: 'Password successfully reset' });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+};
+
+
 
 
 //api for admin login
@@ -266,4 +338,4 @@ const getAllCars = async (req, res) => {
     }
 }
 
-export { addUser, loginAdmin, getAllInspections, getAllQuotations, getAllClients, getTodayInspections, getUsers, deleteUser,updateUser,getAllCars,registerAdmin }
+export { addUser, loginAdmin, getAllInspections, getAllQuotations, getAllClients, getTodayInspections, getUsers, deleteUser,updateUser,getAllCars,registerAdmin,requestPasswordReset, resetPassword }
