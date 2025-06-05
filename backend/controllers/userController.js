@@ -293,98 +293,87 @@ const getCars = async (req, res) => {
 //API for adding inspection
 
 const addInspection = async (req, res) => {
+  try {
+    const { car, radios, texts } = req.body;
+    const userId = req.userId;
+    const videoFile = req.file;
 
-    try {
-
-        const { car, radios, texts } = req.body;
-        const userId = req.userId;
-
-
-        const videoFile = req.file;
-
-        //checking for all data to add inspection
-        if (!car || !radios || !texts || !videoFile) {
-            return res.json({ success: false, message: "Missing details" })
-        }
-
-        if (!mongoose.Types.ObjectId.isValid(car)) {
-            return res.status(400).json({ success: false, message: 'Invalid car ID format' });
-        }
-        const carExists = await carModel.findById(car);
-        if (!carExists) {
-            return res.status(404).json({ success: false, message: 'Car not found' });
-        }
-
-
-        //upload video to cloudinary
-        const videoUpload = await cloudinary.uploader.upload(videoFile.path, { resource_type: "video" })
-        const videoUrl = videoUpload.secure_url
-
-
-
-
-
-        const inspectionData = {
-            car,
-            user: userId,
-            inspectionVideo: videoUrl,
-            inspection1: radios[0],
-            inspection2: radios[1],
-            inspection3: radios[2],
-            inspection4: radios[3],
-            inspection5: radios[4],
-            inspection6: radios[5],
-            inspection7: radios[6],
-            inspection8: radios[7],
-            inspection9: radios[8],
-            inspection10: radios[9],
-            inspection11: radios[10],
-            inspection12: radios[11],
-            inspection13: radios[12],
-            inspection14: radios[13],
-            inspection15: radios[14],
-            inspection16: radios[15],
-            inspection17: radios[16],
-            inspection18: radios[17],
-            inspection19: radios[18],
-            inspection20: radios[19],
-            inspection21: radios[20],
-            inspection22: radios[21],
-            inspection23: radios[22],
-            inspection24: radios[23],
-            inspection25: texts[0],
-            inspection26: texts[1],
-            inspection27: texts[2],
-            inspection28: texts[3],
-            inspection29: texts[4],
-            inspection30: texts[5],
-            inspection31: texts[6],
-            inspection32: texts[7],
-            inspection33: texts[8],
-            inspection34: texts[9],
-            inspection35: texts[10],
-            inspection36: texts[11],
-            inspection37: texts[12],
-            inspection38: texts[13],
-            inspection39: texts[14],
-            video: videoUrl,
-
-        }
-
-
-        const newInspection = new inspectionModel(inspectionData);
-        await newInspection.save()
-
-        res.json({ success: true, message: "Inspection added successfully" })
-
-
-
-    } catch (error) {
-        console.log(error);
-        res.json({ success: false, message: error.message })
+    if (!car || !radios || !texts || !videoFile) {
+      return res.json({ success: false, message: "Missing details" });
     }
 
-}
+    if (!mongoose.Types.ObjectId.isValid(car)) {
+      return res.status(400).json({ success: false, message: 'Invalid car ID format' });
+    }
+
+    const carExists = await carModel.findById(car);
+    if (!carExists) {
+      return res.status(404).json({ success: false, message: 'Car not found' });
+    }
+
+    // ✅ Upload video to Cloudinary and get both URL and public_id
+    const videoUpload = await cloudinary.uploader.upload(videoFile.path, {
+      resource_type: "video"
+    });
+    const videoUrl = videoUpload.secure_url;
+    const videoPublicId = videoUpload.public_id; 
+    const inspectionData = {
+      car,
+      user: userId,
+      inspectionVideo: videoUrl,
+      videoPublicId,
+      inspection1: radios[0],
+      inspection2: radios[1],
+      inspection3: radios[2],
+      inspection4: radios[3],
+      inspection5: radios[4],
+      inspection6: radios[5],
+      inspection7: radios[6],
+      inspection8: radios[7],
+      inspection9: radios[8],
+      inspection10: radios[9],
+      inspection11: radios[10],
+      inspection12: radios[11],
+      inspection13: radios[12],
+      inspection14: radios[13],
+      inspection15: radios[14],
+      inspection16: radios[15],
+      inspection17: radios[16],
+      inspection18: radios[17],
+      inspection19: radios[18],
+      inspection20: radios[19],
+      inspection21: radios[20],
+      inspection22: radios[21],
+      inspection23: radios[22],
+      inspection24: radios[23],
+      inspection25: texts[0],
+      inspection26: texts[1],
+      inspection27: texts[2],
+      inspection28: texts[3],
+      inspection29: texts[4],
+      inspection30: texts[5],
+      inspection31: texts[6],
+      inspection32: texts[7],
+      inspection33: texts[8],
+      inspection34: texts[9],
+      inspection35: texts[10],
+      inspection36: texts[11],
+      inspection37: texts[12],
+      inspection38: texts[13],
+      inspection39: texts[14],
+      video: videoUrl
+    };
+
+    const newInspection = new inspectionModel(inspectionData);
+    await newInspection.save();
+
+    res.json({ success: true, message: "Inspection added successfully" });
+
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
 
 //API for getting inspections
 
@@ -642,7 +631,7 @@ const updateQuotation = async (req, res) => {
     try {
         const { id } = req.params; // quotation ID
         const { client, car, date, items, total } = req.body;
-        const userId = req.userId;
+        const userId = req.admin._id;
 
         // Validate ID format
         if (!mongoose.Types.ObjectId.isValid(id)) {
