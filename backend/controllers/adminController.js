@@ -68,18 +68,18 @@ const addUser = async (req, res) => {
 
     const existing = await adminModel.findOne({ email });
     if (existing) {
-      return res.status(400).json({ success: false, message: "Admin already exists" });
+      return res.json({ success: false, message: "Admin already exists" });
     }
 
     const hashed = await hashPassword(password);
     const newAdmin = new adminModel({ name, email, password: hashed });
     await newAdmin.save();
 
-    res.status(201).json({ success: true, message: "Admin created successfully" });
+    res.json({ success: true, message: "Admin created successfully" });
 
   } catch (error) {
     console.error(error);
-    res.status(500).json({ success: false, message: "Server error" });
+    res.json({ success: false, message: "Server error" });
   }
 };
 
@@ -94,7 +94,7 @@ const addUser = async (req, res) => {
   try {
     const admin = await adminModel.findOne({ email });
     if (!admin) {
-      return res.status(404).json({ success: false, message: 'Admin not found' });
+      return res.json({ success: false, message: 'Account not found' });
     }
 
     const token = crypto.randomBytes(32).toString('hex');
@@ -114,7 +114,7 @@ const addUser = async (req, res) => {
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ success: false, message: 'Server error' });
+    res.json({ success: false, message: 'Server error' });
   }
 };
 
@@ -132,7 +132,7 @@ const resetPassword = async (req, res) => {
     });
 
     if (!admin) {
-      return res.status(400).json({ success: false, message: 'Invalid or expired token' });
+      return res.json({ success: false, message: 'Invalid or expired token' });
     }
 
     const hashed = await bcrypt.hash(newPassword, 10);
@@ -146,7 +146,7 @@ const resetPassword = async (req, res) => {
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ success: false, message: 'Server error' });
+    res.json({ success: false, message: 'Server error' });
   }
 };
 
@@ -160,12 +160,12 @@ const resetPassword = async (req, res) => {
 
     const admin = await adminModel.findOne({ email });
     if (!admin) {
-      return res.status(401).json({ success: false, message: "Admin not found" });
+      return res.json({ success: false, message: "Admin not found" });
     }
 
     const isMatch = await comparePassword(password, admin.password);
     if (!isMatch) {
-      return res.status(401).json({ success: false, message: "Invalid credentials" });
+      return res.json({ success: false, message: "Invalid credentials" });
     }
 
     const token = jwt.sign({ id: admin._id }, process.env.JWT_SECRET, { expiresIn: "7d" });
@@ -174,7 +174,7 @@ const resetPassword = async (req, res) => {
 
   } catch (error) {
     console.error(error);
-    res.status(500).json({ success: false, message: "Server error" });
+    res.json({ success: false, message: "Server error" });
   }
 };
 
@@ -293,7 +293,7 @@ const getTodayInspections = async (req, res) => {
         res.json({ success: true, inspections });
     } catch (error) {
         console.error(error);
-        res.status(500).json({ success: false, message: error.message });
+        res.json({ success: false, message: error.message });
     }
 };
 

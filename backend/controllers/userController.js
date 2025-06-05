@@ -98,7 +98,7 @@ const updateClient = async (req, res) => {
         // Check if client exists
         const existingClient = await clientModel.findById(id);
         if (!existingClient) {
-            return res.status(404).json({ success: false, message: 'Client not found' });
+            return res.json({ success: false, message: 'Client not found' });
         }
 
         // Validate required fields
@@ -136,24 +136,24 @@ const addCar = async (req, res) => {
 
     // Check for all required fields
     if (!make || !model || !year || !plateNo || !owner) {
-      return res.status(400).json({ success: false, message: "Missing details" });
+      return res.json({ success: false, message: "Missing details" });
     }
 
     // Ensure owner is a valid ObjectId
     if (!mongoose.Types.ObjectId.isValid(owner)) {
-      return res.status(400).json({ success: false, message: "Invalid client ID format" });
+      return res.json({ success: false, message: "Invalid client ID format" });
     }
 
     // Ensure client exists
     const client = await clientModel.findById(owner);
     if (!client) {
-      return res.status(404).json({ success: false, message: "Client not found" });
+      return res.json({ success: false, message: "Client not found" });
     }
 
     // Check if plateNo is already taken
     const existingCar = await carModel.findOne({ plateNo: plateNo.trim().toUpperCase() });
     if (existingCar) {
-      return res.status(409).json({ success: false, message: "A car with this plate number already exists" });
+      return res.json({ success: false, message: "A car with this plate number already exists" });
     }
 
     const carData = {
@@ -170,7 +170,7 @@ const addCar = async (req, res) => {
     res.json({ success: true, message: "Car added" });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ success: false, message: error.message });
+    res.json({ success: false, message: error.message });
   }
 };
 
@@ -185,7 +185,7 @@ const updateCar = async (req, res) => {
         // Check if car exists
         const existingCar = await carModel.findById(id);
         if (!existingCar) {
-            return res.status(404).json({ success: false, message: 'Car not found' });
+            return res.json({ success: false, message: 'Car not found' });
         }
 
         // Validate required fields
@@ -195,11 +195,11 @@ const updateCar = async (req, res) => {
 
         // Validate owner ID and existence
         if (!mongoose.Types.ObjectId.isValid(owner)) {
-            return res.status(400).json({ success: false, message: 'Invalid client ID format' });
+            return res.json({ success: false, message: 'Invalid client ID format' });
         }
         const client = await clientModel.findById(owner);
         if (!client) {
-            return res.status(404).json({ success: false, message: 'Client not found' });
+            return res.json({ success: false, message: 'Client not found' });
         }
 
         // Update car fields
@@ -303,15 +303,15 @@ const addInspection = async (req, res) => {
     }
 
     if (!mongoose.Types.ObjectId.isValid(car)) {
-      return res.status(400).json({ success: false, message: 'Invalid car ID format' });
+      return res.json({ success: false, message: 'Invalid car ID format' });
     }
 
     const carExists = await carModel.findById(car);
     if (!carExists) {
-      return res.status(404).json({ success: false, message: 'Car not found' });
+      return res.json({ success: false, message: 'Car not found' });
     }
 
-    // ✅ Upload video to Cloudinary and get both URL and public_id
+    // Upload video to Cloudinary and get both URL and public_id
     const videoUpload = await cloudinary.uploader.upload(videoFile.path, {
       resource_type: "video"
     });
@@ -407,28 +407,28 @@ const updateInspection = async (req, res) => {
 
         // Validate required fields
         if (!car || !radios || !texts) {
-            return res.status(400).json({ success: false, message: "Missing required fields" });
+            return res.json({ success: false, message: "Missing required fields" });
         }
 
         // Validate inspection ID
         if (!mongoose.Types.ObjectId.isValid(inspectionId)) {
-            return res.status(400).json({ success: false, message: "Invalid inspection ID" });
+            return res.json({ success: false, message: "Invalid inspection ID" });
         }
 
         // Check if inspection exists
         const existingInspection = await inspectionModel.findById(inspectionId);
         if (!existingInspection) {
-            return res.status(404).json({ success: false, message: "Inspection not found" });
+            return res.json({ success: false, message: "Inspection not found" });
         }
 
         // Validate car ID
         if (!mongoose.Types.ObjectId.isValid(car)) {
-            return res.status(400).json({ success: false, message: "Invalid car ID format" });
+            return res.json({ success: false, message: "Invalid car ID format" });
         }
 
         const carExists = await carModel.findById(car);
         if (!carExists) {
-            return res.status(404).json({ success: false, message: "Car not found" });
+            return res.json({ success: false, message: "Car not found" });
         }
 
         // If a new video is provided, upload to Cloudinary
@@ -490,28 +490,49 @@ const updateInspection = async (req, res) => {
         res.json({ success: true, message: "Inspection updated successfully" });
     } catch (error) {
         console.error("Update inspection error:", error);
-        res.status(500).json({ success: false, message: error.message });
+        res.json({ success: false, message: error.message });
     }
 };
 
-//API for deleting an inspection
+
+// API for deleting an inspection (with Cloudinary video cleanup)
 
 const deleteInspection = async (req, res) => {
+  try {
+    const inspectionId = req.params.id;
 
-    try {
-        const inspectionId = req.params.id;
-        const inspection = await inspectionModel.findByIdAndDelete(inspectionId);
-        if (!inspection) {
-            return res.json({ success: false, message: 'Inspection not found' })
-        }
-
-        return res.json({ success: true, message: 'Inspection deleted successfully', inspection })
-
-    } catch (error) {
-        console.log(error);
-        res.json({ success: false, message: error.message })
+    // Find inspection first (don't delete yet, need public_id)
+    const inspection = await inspectionModel.findById(inspectionId);
+    if (!inspection) {
+      return res.json({ success: false, message: 'Inspection not found' });
     }
-}
+
+    //  Delete video from Cloudinary if public_id exists
+    if (inspection.videoPublicId) {
+      try {
+        await cloudinary.uploader.destroy(inspection.videoPublicId, {
+          resource_type: "video",
+        });
+      } catch (cloudinaryError) {
+        console.error("Error deleting video from Cloudinary:", cloudinaryError);
+        
+      }
+    }
+
+    // delete inspection from DB
+    await inspectionModel.findByIdAndDelete(inspectionId);
+
+    return res.json({
+      success: true,
+      message: 'Inspection and associated video deleted successfully',
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
+
 
 
 //API for getting car by client id
@@ -522,13 +543,13 @@ const getCarsByClient = async (req, res) => {
 
         // Validate the clientId
         if (!clientId) {
-            return res.status(400).json({ success: false, message: "Client ID is required" });
+            return res.json({ success: false, message: "Client ID is required" });
         }
 
 
         // Validate ObjectId format
         if (!mongoose.Types.ObjectId.isValid(clientId)) {
-            return res.status(400).json({ success: false, message: "Invalid Client ID format" });
+            return res.json({ success: false, message: "Invalid Client ID format" });
         }
 
 
@@ -537,7 +558,7 @@ const getCarsByClient = async (req, res) => {
         res.json({ success: true, cars })
     } catch (error) {
         console.error("Error fetching cars:", error);
-        res.status(500).json({ success: false, message: "Server error fetching cars" });
+        res.json({ success: false, message: "Server error fetching cars" });
     }
 };
 
@@ -553,11 +574,11 @@ const addQuotation = async (req, res) => {
 
         // Validate required fields
         if (!client || !car || !date || !items || !Array.isArray(items) || items.length === 0 || total == null) {
-            return res.status(400).json({ success: false, message: "Missing required fields" });
+            return res.json({ success: false, message: "Missing required fields" });
         }
 
         if (!mongoose.Types.ObjectId.isValid(client) || !mongoose.Types.ObjectId.isValid(car)) {
-            return res.status(400).json({ success: false, message: "Invalid client or car ID format" });
+            return res.json({ success: false, message: "Invalid client or car ID format" });
         }
 
 
@@ -593,7 +614,7 @@ const addQuotation = async (req, res) => {
         res.json({ success: true, message: "Quotation added successfully",quotation:newQuotation })
     } catch (error) {
         console.error("Error adding quotation:", error);
-        res.status(500).json({ success: false, message: error.message });
+        res.json({ success: false, message: error.message });
     }
 };
 
@@ -635,16 +656,16 @@ const updateQuotation = async (req, res) => {
 
         // Validate ID format
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({ success: false, message: "Invalid quotation ID format" });
+            return res.json({ success: false, message: "Invalid quotation ID format" });
         }
 
         // Validate required fields
         if (!client || !car || !date || !items || !Array.isArray(items) || items.length === 0 || total == null) {
-            return res.status(400).json({ success: false, message: "Missing required fields" });
+            return res.json({ success: false, message: "Missing required fields" });
         }
 
         if (!mongoose.Types.ObjectId.isValid(client) || !mongoose.Types.ObjectId.isValid(car)) {
-            return res.status(400).json({ success: false, message: "Invalid client or car ID format" });
+            return res.json({ success: false, message: "Invalid client or car ID format" });
         }
 
         // Validate and sanitize items
@@ -677,14 +698,14 @@ const updateQuotation = async (req, res) => {
         );
 
         if (!updatedQuotation) {
-            return res.status(404).json({ success: false, message: "Quotation not found or unauthorized" });
+            return res.json({ success: false, message: "Quotation not found or unauthorized" });
         }
 
         res.json({ success: true, message: "Quotation updated successfully", data: updatedQuotation });
 
     } catch (error) {
         console.error("Error updating quotation:", error);
-        res.status(500).json({ success: false, message: error.message });
+        res.json({ success: false, message: error.message });
     }
 };
 
@@ -697,12 +718,12 @@ const updateQuotationStatus = async (req, res) => {
 
     const updated = await quotationModel.findByIdAndUpdate(id, { status }, { new: true });
     if (!updated) {
-      return res.status(404).json({ success: false, message: 'Quotation not found' });
+      return res.json({ success: false, message: 'Quotation not found' });
     }
 
     res.json({ success: true, quotation: updated });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.json({ success: false, message: err.message });
   }
 };
 

@@ -43,6 +43,7 @@ const inspectionSchema = new mongoose.Schema({
     inspectionNumber: { type:String },
     car: { type: mongoose.Schema.Types.ObjectId, ref: 'car', required: true },
     inspectionVideo: { type: String, required: true },
+    videoPublicId: { type: String },
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'user',required:true },
 }, { timestamps: true, minimize: false });
 

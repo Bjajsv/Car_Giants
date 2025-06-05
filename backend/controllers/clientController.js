@@ -14,7 +14,7 @@ const getInspectionById = async (req, res) => {
 
     // Validate MongoDB ObjectId
     if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ success: false, message: 'Invalid inspection ID format' });
+      return res.json({ success: false, message: 'Invalid inspection ID format' });
     }
 
     // Find the inspection and populate car and user
@@ -31,7 +31,7 @@ const getInspectionById = async (req, res) => {
       .populate('user', 'name');
 
     if (!inspection) {
-      return res.status(404).json({ success: false, message: 'Inspection not found' });
+      return res.json({ success: false, message: 'Inspection not found' });
     }
 
     // Fetch quotations related to the same car
@@ -45,7 +45,7 @@ const getInspectionById = async (req, res) => {
     });
   } catch (error) {
     console.error('Error fetching inspection:', error.message);
-    res.status(500).json({ success: false, message: 'Server error' });
+    re.json({ success: false, message: 'Server error' });
   }
 };
 
