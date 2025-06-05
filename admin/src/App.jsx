@@ -45,7 +45,7 @@ const App = () => {
       {aToken || dToken ? <Navbar /> : null}
       <div className='flex items-start'>
         {aToken || dToken ? <Sidebar /> : null}
-        <div className='flex-1 overflow-auto'>
+        <div className='flex-1 h-screen w-full overflow-x-auto overflow-y-auto'>
           <Routes>
             {/* Public route */}
             <Route path="/reset-password/:token" element={<ResetPassword />} />

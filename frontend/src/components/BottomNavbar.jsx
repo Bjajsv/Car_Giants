@@ -8,6 +8,8 @@ import { ClipLoader } from 'react-spinners';
 import { FaRegCheckSquare } from "react-icons/fa";
 import { FaCircleExclamation } from "react-icons/fa6";
 import QuoteView from '../pages/QuoteView';
+import { IoClose } from 'react-icons/io5';
+import { toast } from 'react-toastify';
 
 const BottomNavbar = () => {
 
@@ -29,7 +31,11 @@ const BottomNavbar = () => {
                 const res = await axios.get(`${backendUrl}/api/client/get-inspection/${id}`);
                 if (res.data.success) {
                     setInspection(res.data.inspection);
-                    setQuoteId(res.data.quotation._id)
+                    if (res.data.quotation) {
+                        setQuoteId(res.data.quotation._id);
+                    } else {
+                        setQuoteId(null);
+                    }
                 } else {
                     setError(res.data.message || 'Failed to fetch inspection');
                 }
@@ -43,7 +49,6 @@ const BottomNavbar = () => {
 
         fetchInspection();
     }, [backendUrl, id]);
-
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -62,8 +67,7 @@ const BottomNavbar = () => {
     }, [isOpen]);
 
     if (loading) return <div className="flex justify-center mt-10"><ClipLoader /></div>;
-    if (error) return <div className="text-red-500 text-center mt-10">{error}</div>;
-    if (!inspection) return null;
+
 
 
     return (
@@ -72,24 +76,32 @@ const BottomNavbar = () => {
                 <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
                     <a
                         href="tel:+254711229429"
-                        className="flex items-center justify-center gap-2 px-4 py-2 text-sm md:text-base border border-[#ccc] rounded bg-white cursor-pointer w-full md:w-auto"
+                        className="flex  justify-center gap-2 px-4 py-2 text-sm md:text-base border border-[#ccc] rounded bg-white cursor-pointer w-full md:w-auto"
                     >
                         <FaPhoneAlt className="phone-icon" />
                         <span>Call Us</span>
                     </a>
 
+
                     <button
-                        onClick={() => setShowQuote(true)}
+                        onClick={() => {
+                            if (!quoteId) {
+                                 toast.error('No quote yet');
+                            } else {
+                                setShowQuote(true);
+                            }
+                        }}
                         className="bg-black text-white flex items-center justify-center px-5 py-3 rounded cursor-pointer w-full md:w-auto text-sm md:text-base"
                     >
                         View Quote
                     </button>
 
+
                     <button
                         onClick={() => setIsOpen(true)}
                         className="bg-black text-white flex items-center justify-center px-5 py-3 rounded cursor-pointer w-full md:w-auto text-sm md:text-base"
                     >
-                        Inspection Report
+                        Overall Inspection Report
                     </button>
                 </div>
             </div>
@@ -100,8 +112,16 @@ const BottomNavbar = () => {
 
             {isOpen && (
                 <div>
-                    <div className="overlay">
-                        <div className="dialog-box" ref={dialogRef}>
+                    <div className="fixed top-0 left-0 w-screen h-screen bg-black/40 flex justify-center items-center z-[999]" >
+                        <button
+                            onClick={() => setIsOpen(false)}
+                            className="absolute top-4 right-4 text-gray-600 hover:text-black z-10 sm:hidden"
+                        >
+                            <IoClose size={30} />
+                        </button>
+
+                        <div className="relative w-full max-w-[1000px] max-h-[100vh] sm:max-h-[80vh] overflow-y-auto p-5 bg-[#f4f4f4] shadow-[0_10px_30px_rgba(0,0,0,0.2)] rounded-none"
+                            ref={dialogRef}>
                             <h2>Multi-point vehicle inspection report </h2>
                             <p className='font-semibold text-lg'>{inspection.car.year} {inspection.car.make} {inspection.car.model}</p>
                             <div className='video-wrapper'>

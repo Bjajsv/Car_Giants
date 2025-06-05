@@ -85,9 +85,6 @@ const InspectionReport = () => {
                             </div>
                         </div>
                     </div>
-
-                    <p>Review Overall inspection report</p>
-
                 </div>
             </div>
         </div>

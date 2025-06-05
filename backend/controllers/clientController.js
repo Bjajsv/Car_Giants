@@ -34,20 +34,25 @@ const getInspectionById = async (req, res) => {
       return res.json({ success: false, message: 'Inspection not found' });
     }
 
-    // Fetch quotations related to the same car
-    const quotation = await quotationModel.findOne({ car: inspection.car._id }).populate('client', 'name phone').populate('user', 'name').populate('car', 'make model plateNo').lean();
+    // Fetch quotation related to the same car
+    const quotation = await quotationModel.findOne({ car: inspection.car._id })
+      .populate('client', 'name phone')
+      .populate('user', 'name')
+      .populate('car', 'make model plateNo')
+      .lean();
 
-    // Send response with inspection and quotations
     res.json({
       success: true,
       inspection,
-      quotation,
+      quotation: quotation || null, // explicitly return null if not found
+      message: quotation ? undefined : 'No quotation found for this car',
     });
   } catch (error) {
     console.error('Error fetching inspection:', error.message);
-    re.json({ success: false, message: 'Server error' });
+    res.json({ success: false, message: 'Server error' });
   }
 };
+
 
 
 
