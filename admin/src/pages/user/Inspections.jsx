@@ -14,6 +14,10 @@ const Inspections = () => {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const rowsPerPage = 10; // fixed or can be state for dynamic selection
+
   const [showAddInspection, setShowAddInspection] = useState(false);
   const [editingInspection, setEditingInspection] = useState(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -65,6 +69,7 @@ const Inspections = () => {
       if (res.data.success) {
         setInspections(res.data.inspections);
         setFiltered(res.data.inspections);
+        setCurrentPage(1); // reset to first page on data load
       }
       setLoading(false);
     } catch (error) {
@@ -82,6 +87,7 @@ const Inspections = () => {
         item.car.owner.name?.toLowerCase().includes(value.toLowerCase())
       );
       setFiltered(results);
+      setCurrentPage(1); // reset page on new search
       setLoading(false);
     }, 300);
   };
@@ -122,6 +128,11 @@ const Inspections = () => {
     fetchInspections();
   };
 
+  // Calculate pagination
+  const pageCount = Math.ceil(filtered.length / rowsPerPage);
+  const startIndex = (currentPage - 1) * rowsPerPage;
+  const paginatedInspections = filtered.slice(startIndex, startIndex + rowsPerPage);
+
   return (
     <div className="overflow-x-auto p-4">
       <div className='flex items-center justify-between mb-4'>
@@ -160,9 +171,9 @@ const Inspections = () => {
           </tr>
         </thead>
         <tbody>
-          {filtered.map((item, idx) => (
-            <tr key={idx} className="border-t hover:bg-gray-50 relative">
-              <td className="px-4 py-2 text-blue-600 font-semibold">{item.srNo || idx + 1}</td>
+          {paginatedInspections.map((item, idx) => (
+            <tr key={item._id} className="border-t hover:bg-gray-50 relative">
+              <td className="px-4 py-2 text-blue-600 font-semibold">{item.srNo || startIndex + idx + 1}</td>
               <td className="px-4 py-2">{item?.car?.owner?.name || 'N/A'}</td>
               <td className="px-4 py-2">{item.inspectionNumber}</td>
               <td className="px-4 py-2">{item?.car?.make || 'N/A'} {item?.car?.model || ''} {item?.car?.plateNo || ''}</td>
@@ -207,8 +218,6 @@ const Inspections = () => {
                 Share Link
               </td>
 
-
-
               <td className="px-4 py-2 relative">
                 <button
                   className="p-2 hover:bg-gray-200 rounded"
@@ -248,6 +257,40 @@ const Inspections = () => {
           )}
         </tbody>
       </table>
+
+      {/* Pagination Controls */}
+      {pageCount > 1 && (
+        <div className="mt-4 flex justify-center gap-2">
+          <button
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage(currentPage - 1)}
+            className="px-3 py-1 rounded border disabled:opacity-50"
+          >
+            Prev
+          </button>
+
+          {[...Array(pageCount)].map((_, i) => {
+            const pageNum = i + 1;
+            return (
+              <button
+                key={pageNum}
+                onClick={() => setCurrentPage(pageNum)}
+                className={`px-3 py-1 rounded border ${pageNum === currentPage ? 'bg-red-600 text-white' : ''}`}
+              >
+                {pageNum}
+              </button>
+            );
+          })}
+
+          <button
+            disabled={currentPage === pageCount}
+            onClick={() => setCurrentPage(currentPage + 1)}
+            className="px-3 py-1 rounded border disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
+      )}
 
       {showAddInspection && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[999] p-0 sm:p-8">

@@ -26,6 +26,11 @@ const Quotations = () => {
   const modalRef = useRef(null);
   const deleteDialogRef = useRef(null);
 
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const rowsPerPage = 20;
+  const pageCount = Math.ceil(filtered.length / rowsPerPage);
+
   useEffect(() => {
     fetchQuotations();
   }, []);
@@ -66,6 +71,7 @@ const Quotations = () => {
       if (res.data.success) {
         setQuotations(res.data.quotations);
         setFiltered(res.data.quotations);
+        setCurrentPage(1);
       }
       setLoading(false);
     } catch (error) {
@@ -83,11 +89,10 @@ const Quotations = () => {
         item.client.name?.toLowerCase().includes(value.toLowerCase())
       );
       setFiltered(results);
+      setCurrentPage(1);  // Reset page to 1 on search
       setLoading(false);
     }, 300);
   };
-
-
 
   const openEditModal = (quotation) => {
     setEditingQuotation(quotation);
@@ -105,7 +110,6 @@ const Quotations = () => {
     if (!quotationToDelete) return;
     try {
       const res = await axios.delete(`${backendUrl}/api/user/delete-quotation/${quotationToDelete._id}`);
-      console.log(quotationToDelete)
       if (res.data.success) {
         toast.success('Quotation deleted');
         setShowDeleteConfirm(false);
@@ -116,29 +120,28 @@ const Quotations = () => {
       }
     } catch (error) {
       console.error('Delete error:', error);
-      toast.error(err.message);
+      toast.error(error.message);
     }
   };
 
   const handleToggleStatus = async (id, currentStatus) => {
-  try {
-    const newStatus = currentStatus === 'approved' ? 'pending' : 'approved';
-    const res = await axios.put(`${backendUrl}/api/user/update-quotation-status/${id}`, {
-      status: newStatus
-    });
+    try {
+      const newStatus = currentStatus === 'approved' ? 'pending' : 'approved';
+      const res = await axios.put(`${backendUrl}/api/user/update-quotation-status/${id}`, {
+        status: newStatus
+      });
 
-    if (res.data.success) {
-      toast.success(`Status updated to ${newStatus}`);
-      fetchQuotations(); // Refresh data
-    } else {
-      toast.error('Failed to update status');
+      if (res.data.success) {
+        toast.success(`Status updated to ${newStatus}`);
+        fetchQuotations(); // Refresh data
+      } else {
+        toast.error('Failed to update status');
+      }
+    } catch (err) {
+      console.error('Status update error:', err);
+      toast.error('Something went wrong');
     }
-  } catch (err) {
-    console.error('Status update error:', err);
-    toast.error('Something went wrong');
-  }
-};
-
+  };
 
   const onQuotationSaved = () => {
     setShowAddQuotation(false);
@@ -175,7 +178,6 @@ const Quotations = () => {
         </button>
       </div>
 
-
       <table className="min-w-full bg-white shadow-lg border rounded text-sm">
         <thead className="bg-gray-100 text-gray-700">
           <tr>
@@ -185,72 +187,106 @@ const Quotations = () => {
           </tr>
         </thead>
         <tbody>
-          {filtered.map((item, idx) => (
-            <tr key={idx} className="border-t hover:bg-gray-50 relative">
-              <td className="px-4 py-2 text-blue-600 font-semibold">{item.srNo || idx + 1}</td>
-              <td className="px-4 py-2">{item?.client?.name || 'N/A'}</td>
-              <td className="px-4 py-2">{item.quotationNumber}</td>
-              <td className="px-4 py-2">{item?.car?.make || 'N/A'} {item?.car?.model || ''}</td>
-              <td className="px-4 py-2">{item.total}</td>
-              <td className="px-4 py-2">{formatWithOrdinal(item.date)}</td>
-              <td className="px-4 py-2">{item?.user?.name || 'N/A'}</td>
-              <td className="px-4 py-2">
-                <label className="inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="sr-only"
-                    checked={item.status === 'approved'}
-                    onChange={() => handleToggleStatus(item._id, item.status)}
-                  />
-                  <div className={`w-11 h-6 rounded-full transition-colors ${item.status === 'approved' ? 'bg-green-500' : 'bg-gray-300'}`}>
-                    <div
-                      className={`w-5 h-5 bg-white rounded-full shadow transform transition-transform duration-300 ${item.status === 'approved' ? 'translate-x-5' : 'translate-x-1'}`}
-                    ></div>
-                  </div>
-                </label>
-                <span className="ml-2 text-sm">{item.status}</span>
-              </td>
-
-
-              <td className="px-4 py-2 relative">
-                <button
-                  className="p-2 hover:bg-gray-200 rounded"
-                  onClick={() =>
-                    setOpenDropdownId(openDropdownId === item._id ? null : item._id)
-                  }
-                >
-                  <BsThreeDotsVertical />
-                </button>
-
-                {openDropdownId === item._id && (
-                  <div
-                    ref={dropdownRef}
-                    className="absolute right-2 top-full mt-1 bg-white border rounded shadow-lg z-20 w-28"
-                  >
-                    <button
-                      onClick={() => openEditModal(item)}
-                      className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 w-full text-left"
-                    >
-                      <FaPen /> Edit
-                    </button>
-                    <button
-                      onClick={() => openDeleteDialog(item)}
-                      className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 w-full text-left text-red-600"
-                    >
-                      <FaTrash /> Delete
-                    </button>
-                  </div>
-                )}
-              </td>
-            </tr>
-          ))}
-          {!loading && filtered.length === 0 && (
+          {filtered.length === 0 && !loading && (
             <tr>
-              <td colSpan={8} className='text-center text-red-600 py-4'>No results found</td>
+              <td colSpan={9} className='text-center text-red-600 py-4'>No results found</td>
             </tr>
           )}
+
+          {filtered
+            .slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
+            .map((item, idx) => {
+              const srNo = (currentPage - 1) * rowsPerPage + idx + 1;
+              return (
+                <tr key={item._id || idx} className="border-t hover:bg-gray-50 relative">
+                  <td className="px-4 py-2 text-blue-600 font-semibold">{srNo}</td>
+                  <td className="px-4 py-2">{item?.client?.name || 'N/A'}</td>
+                  <td className="px-4 py-2">{item.quotationNumber}</td>
+                  <td className="px-4 py-2">{item?.car?.make || 'N/A'} {item?.car?.model || ''}  {item?.car?.plateNo || ''}</td>
+                  <td className="px-4 py-2">{item.total}</td>
+                  <td className="px-4 py-2">{formatWithOrdinal(item.date)}</td>
+                  <td className="px-4 py-2">{item?.user?.name || 'N/A'}</td>
+                  <td className="px-4 py-2">
+                    <label className="inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="sr-only"
+                        checked={item.status === 'approved'}
+                        onChange={() => handleToggleStatus(item._id, item.status)}
+                      />
+                      <div className={`w-11 h-6 rounded-full transition-colors ${item.status === 'approved' ? 'bg-green-500' : 'bg-gray-300'}`}>
+                        <div
+                          className={`w-5 h-5 bg-white rounded-full shadow transform transition-transform duration-300 ${item.status === 'approved' ? 'translate-x-5' : 'translate-x-1'}`}
+                        ></div>
+                      </div>
+                    </label>
+                    <span className="ml-2 text-sm">{item.status}</span>
+                  </td>
+
+                  <td className="px-4 py-2 relative">
+                    <button
+                      className="p-2 hover:bg-gray-200 rounded"
+                      onClick={() =>
+                        setOpenDropdownId(openDropdownId === item._id ? null : item._id)
+                      }
+                    >
+                      <BsThreeDotsVertical />
+                    </button>
+
+                    {openDropdownId === item._id && (
+                      <div
+                        ref={dropdownRef}
+                        className="absolute right-2 top-full mt-1 bg-white border rounded shadow-lg z-20 w-28"
+                      >
+                        <button
+                          onClick={() => openEditModal(item)}
+                          className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 w-full text-left"
+                        >
+                          <FaPen /> Edit
+                        </button>
+                        <button
+                          onClick={() => openDeleteDialog(item)}
+                          className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 w-full text-left text-red-600"
+                        >
+                          <FaTrash /> Delete
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
         </tbody>
       </table>
+
+      {/* Pagination Controls */}
+      {filtered.length > rowsPerPage && (
+        <div className="flex justify-center items-center gap-2 mt-4">
+          <button
+            onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+            disabled={currentPage === 1}
+            className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 disabled:opacity-50"
+          >
+            Prev
+          </button>
+          {Array.from({ length: pageCount }, (_, i) => (
+            <button
+              key={i}
+              onClick={() => setCurrentPage(i + 1)}
+              className={`px-3 py-1 rounded ${currentPage === i + 1 ? 'bg-blue-600 text-white' : 'bg-gray-200 hover:bg-gray-300'}`}
+            >
+              {i + 1}
+            </button>
+          ))}
+          <button
+            onClick={() => setCurrentPage(prev => Math.min(prev + 1, pageCount))}
+            disabled={currentPage === pageCount}
+            className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300 disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
+      )}
 
       {/* Add/Edit Quotation Modal */}
       {showAddQuotation && (
@@ -276,33 +312,30 @@ const Quotations = () => {
 
       {/* Delete Confirmation Dialog */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[1000] p-2">
-          <div
-            ref={deleteDialogRef}
-            className="bg-white rounded shadow-lg p-6 w-full max-w-xs text-center"
-          >
-            <p className="mb-4 font-semibold text-lg">Confirm Delete</p>
-            <p className="mb-6 text-sm">Are you sure you want to delete ?</p>
-            <div className="flex justify-center gap-4">
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[1000] p-4">
+          <div ref={deleteDialogRef} className="bg-white p-4 rounded shadow max-w-sm w-full">
+            <p className='text-center mb-4'>Are you sure you want to delete this quotation?</p>
+            <div className='flex justify-center gap-3'>
+              <button
+                onClick={confirmDelete}
+                className='bg-red-600 text-white px-4 py-2 rounded'
+              >
+                Delete
+              </button>
               <button
                 onClick={() => {
                   setShowDeleteConfirm(false);
                   setQuotationToDelete(null);
                 }}
-                className="px-4 py-2 border rounded hover:bg-gray-100 text-sm"
+                className='border px-4 py-2 rounded'
               >
                 Cancel
-              </button>
-              <button
-                onClick={confirmDelete}
-                className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 text-sm"
-              >
-                Confirm
               </button>
             </div>
           </div>
         </div>
       )}
+
     </div>
   );
 };

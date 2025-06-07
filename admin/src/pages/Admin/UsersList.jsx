@@ -17,6 +17,9 @@ const Users = () => {
     const [editData, setEditData] = useState(null);
     const [showDropdown, setShowDropdown] = useState(null);
     const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10; // number of users per page
+
     const { backendUrl, aToken } = useContext(AdminContext);
     const modalRef = useRef();
     const dropdownRef = useRef();
@@ -80,6 +83,7 @@ const Users = () => {
             if (res.data.success) {
                 setUsers(res.data.users);
                 setFiltered(res.data.users);
+                setCurrentPage(1); // reset page on new fetch
             }
             setLoading(false);
         } catch (error) {
@@ -101,16 +105,21 @@ const Users = () => {
             );
 
             setFiltered(results);
+            setCurrentPage(1); // reset to first page when search changes
             setLoading(false);
         }, 300);
     };
 
+    // Calculate pagination
+    const totalPages = Math.ceil(filtered.length / itemsPerPage);
+    const startIdx = (currentPage - 1) * itemsPerPage;
+    const paginatedUsers = filtered.slice(startIdx, startIdx + itemsPerPage);
 
     const onUserSaved = () => {
         setShowAddUser(false);
         setEditData(null);
+        fetchUsers();
     };
-
 
     const deleteUser = async (id) => {
         try {
@@ -129,7 +138,7 @@ const Users = () => {
     };
 
     return (
-        <div className="overflow-x-auto  p-4">
+        <div className="overflow-x-auto p-4">
             <div className='flex items-center justify-between mb-4'>
                 <div className='relative w-64'>
                     <input
@@ -157,15 +166,15 @@ const Users = () => {
             <table className="min-w-full bg-white shadow-lg border rounded text-sm">
                 <thead className="bg-gray-100 text-gray-700">
                     <tr>
-                        {['SR No.', 'Name', 'Email',   'Action'].map((heading, idx) => (
+                        {['SR No.', 'Name', 'Email', 'Action'].map((heading, idx) => (
                             <th key={idx} className="px-4 py-2 text-left">{heading}</th>
                         ))}
                     </tr>
                 </thead>
                 <tbody>
-                    {filtered.map((item, idx) => (
+                    {paginatedUsers.map((item, idx) => (
                         <tr key={item._id} className="border-t hover:bg-gray-50 relative">
-                            <td className="px-4 py-2 text-blue-600 font-semibold">{idx + 1}</td>
+                            <td className="px-4 py-2 text-blue-600 font-semibold">{startIdx + idx + 1}</td>
                             <td className="px-4 py-2">{item.name}</td>
                             <td className="px-4 py-2">{item.email}</td>
                             <td className="px-4 py-2 relative">
@@ -198,6 +207,41 @@ const Users = () => {
                     )}
                 </tbody>
             </table>
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+                <div className="flex justify-center items-center gap-2 mt-4">
+                    <button
+                        onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                        disabled={currentPage === 1}
+                        className={`px-3 py-1 rounded border ${currentPage === 1 ? 'text-gray-400 border-gray-300 cursor-not-allowed' : 'text-blue-600 border-blue-600 hover:bg-blue-100'}`}
+                    >
+                        Prev
+                    </button>
+
+                    {/* Show page numbers */}
+                    {[...Array(totalPages)].map((_, i) => {
+                        const page = i + 1;
+                        return (
+                            <button
+                                key={page}
+                                onClick={() => setCurrentPage(page)}
+                                className={`px-3 py-1 rounded border ${currentPage === page ? 'bg-blue-600 text-white' : 'text-blue-600 border-blue-600 hover:bg-blue-100'}`}
+                            >
+                                {page}
+                            </button>
+                        );
+                    })}
+
+                    <button
+                        onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                        disabled={currentPage === totalPages}
+                        className={`px-3 py-1 rounded border ${currentPage === totalPages ? 'text-gray-400 border-gray-300 cursor-not-allowed' : 'text-blue-600 border-blue-600 hover:bg-blue-100'}`}
+                    >
+                        Next
+                    </button>
+                </div>
+            )}
 
             {deleteConfirmId && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[999]">

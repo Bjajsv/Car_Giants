@@ -23,6 +23,21 @@ const Clients = () => {
     const deleteRef = useRef();
     let searchTimeout;
 
+    // Pagination state
+    const [currentPage, setCurrentPage] = useState(1);
+    const clientsPerPage = 10;
+
+    const indexOfLastClient = currentPage * clientsPerPage;
+    const indexOfFirstClient = indexOfLastClient - clientsPerPage;
+    const currentClients = filtered.slice(indexOfFirstClient, indexOfLastClient);
+    const totalPages = Math.ceil(filtered.length / clientsPerPage);
+
+    const handlePageChange = (pageNumber) => {
+        if (pageNumber >= 1 && pageNumber <= totalPages) {
+            setCurrentPage(pageNumber);
+        }
+    };
+
     useEffect(() => {
         fetchClients();
     }, []);
@@ -76,7 +91,7 @@ const Clients = () => {
     const fetchClients = async () => {
         try {
             setLoading(true);
-            const res = await axios.get(backendUrl + '/api/user/get-clients',{headers:{aToken}});
+            const res = await axios.get(backendUrl + '/api/user/get-clients', { headers: { aToken } });
             if (res.data.success) {
                 setClients(res.data.clients);
                 setFiltered(res.data.clients);
@@ -101,20 +116,19 @@ const Clients = () => {
             );
 
             setFiltered(results);
+            setCurrentPage(1); // Reset to first page after search
             setLoading(false);
         }, 300);
     };
-
 
     const onClientSaved = () => {
         setShowAddClient(false);
         setEditData(null);
     };
 
-
     const deleteClient = async (id) => {
         try {
-            const res = await axios.delete(`${backendUrl}/api/user/delete-client/${id}`,{headers:{aToken}});
+            const res = await axios.delete(`${backendUrl}/api/user/delete-client/${id}`, { headers: { aToken } });
             if (res.data.success) {
                 toast.success('Client deleted');
                 fetchClients();
@@ -157,15 +171,15 @@ const Clients = () => {
             <table className="min-w-full bg-white shadow-lg border rounded text-sm">
                 <thead className="bg-gray-100 text-gray-700">
                     <tr>
-                        {['SR No.', 'Name', 'Email', 'Phone Number',  'Action'].map((heading, idx) => (
+                        {['SR No.', 'Name', 'Email', 'Phone Number', 'Action'].map((heading, idx) => (
                             <th key={idx} className="px-4 py-2 text-left">{heading}</th>
                         ))}
                     </tr>
                 </thead>
                 <tbody>
-                    {filtered.map((item, idx) => (
+                    {currentClients.map((item, idx) => (
                         <tr key={item._id} className="border-t hover:bg-gray-50 relative">
-                            <td className="px-4 py-2 text-blue-600 font-semibold">{idx + 1}</td>
+                            <td className="px-4 py-2 text-blue-600 font-semibold">{indexOfFirstClient + idx + 1}</td>
                             <td className="px-4 py-2">{item.name}</td>
                             <td className="px-4 py-2">{item.email}</td>
                             <td className="px-4 py-2">{item.phone}</td>
@@ -200,6 +214,35 @@ const Clients = () => {
                 </tbody>
             </table>
 
+            {/* Pagination */}
+            {totalPages > 1 && (
+                <div className="flex justify-center items-center space-x-2 mt-4">
+                    <button
+                        onClick={() => handlePageChange(currentPage - 1)}
+                        disabled={currentPage === 1}
+                        className={`px-3 py-1 rounded ${currentPage === 1 ? 'bg-gray-300 cursor-not-allowed' : 'bg-gray-800 text-white'}`}
+                    >
+                        Prev
+                    </button>
+                    {Array.from({ length: totalPages }, (_, i) => (
+                        <button
+                            key={i + 1}
+                            onClick={() => handlePageChange(i + 1)}
+                            className={`px-3 py-1 rounded ${currentPage === i + 1 ? 'bg-red-600 text-white' : 'bg-gray-200'}`}
+                        >
+                            {i + 1}
+                        </button>
+                    ))}
+                    <button
+                        onClick={() => handlePageChange(currentPage + 1)}
+                        disabled={currentPage === totalPages}
+                        className={`px-3 py-1 rounded cursor-pointer ${currentPage === totalPages ? 'bg-gray-300 cursor-not-allowed' : 'bg-gray-800 text-white'}`}
+                    >
+                        Next
+                    </button>
+                </div>
+            )}
+
             {deleteConfirmId && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[999]">
                     <div ref={deleteRef} className="bg-white p-6 rounded shadow-xl w-full max-w-sm">
@@ -224,7 +267,7 @@ const Clients = () => {
                         <button onClick={() => { setShowAddClient(false); setEditData(null); }} className="absolute top-4 right-4 text-gray-600 hover:text-black z-10">
                             <IoClose size={24} />
                         </button>
-                        <AddClient onSave={onClientSaved}  editData={editData} refreshClients={fetchClients} />
+                        <AddClient onSave={onClientSaved} editData={editData} refreshClients={fetchClients} />
                     </div>
                 </div>
             )}

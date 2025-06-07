@@ -13,17 +13,25 @@ const Cars = () => {
   const [filtered, setFiltered] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
-
   const [showAddCar, setShowAddCar] = useState(false);
   const [editingCar, setEditingCar] = useState(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [carToDelete, setCarToDelete] = useState(null);
   const [openDropdownId, setOpenDropdownId] = useState(null);
 
-  const { backendUrl,aToken } = useContext(AdminContext);
+  const { backendUrl, aToken } = useContext(AdminContext);
   const dropdownRef = useRef(null);
   const modalRef = useRef(null);
   const deleteDialogRef = useRef(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const carsPerPage = 10;
+
+  const indexOfLastCar = currentPage * carsPerPage;
+  const indexOfFirstCar = indexOfLastCar - carsPerPage;
+  const currentCars = filtered.slice(indexOfFirstCar, indexOfLastCar);
+  const totalPages = Math.ceil(filtered.length / carsPerPage);
 
   useEffect(() => {
     fetchCars();
@@ -61,7 +69,7 @@ const Cars = () => {
   const fetchCars = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(backendUrl + '/api/user/get-cars',{headers:{aToken}});
+      const res = await axios.get(backendUrl + '/api/user/get-cars', { headers: { aToken } });
       if (res.data.success) {
         setCars(res.data.cars);
         setFiltered(res.data.cars);
@@ -82,14 +90,9 @@ const Cars = () => {
         item.make?.toLowerCase().includes(value.toLowerCase())
       );
       setFiltered(results);
+      setCurrentPage(1); // reset to first page
       setLoading(false);
     }, 300);
-  };
-
-  const toggleStatus = async (index) => {
-    const updated = [...cars];
-    updated[index].status = !updated[index].status;
-    setCars(updated);
   };
 
   const openEditModal = (car) => {
@@ -107,7 +110,7 @@ const Cars = () => {
   const confirmDelete = async () => {
     if (!carToDelete) return;
     try {
-      const res = await axios.delete(`${backendUrl}/api/user/delete-car/${carToDelete._id}`,{headers:{aToken}});
+      const res = await axios.delete(`${backendUrl}/api/user/delete-car/${carToDelete._id}`, { headers: { aToken } });
       if (res.data.success) {
         toast.success('Car deleted');
         setShowDeleteConfirm(false);
@@ -157,63 +160,91 @@ const Cars = () => {
         </button>
       </div>
 
-     
-        <table className="min-w-full bg-white shadow-lg border rounded text-sm">
-          <thead className="bg-gray-100 text-gray-700">
-            <tr>
-              {['SR No.', 'Make', 'Model', 'Year', 'No Plate', 'Owner',  'Action'].map((heading, idx) => (
-                <th key={idx} className="px-4 py-2 text-left whitespace-nowrap">{heading}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((item, idx) => (
-              <tr key={idx} className="border-t hover:bg-gray-50 relative">
-                <td className="px-4 py-2 text-blue-600 font-semibold">{item.srNo || idx + 1}</td>
-                <td className="px-4 py-2">{item.make}</td>
-                <td className="px-4 py-2">{item.model}</td>
-                <td className="px-4 py-2">{item.year}</td>
-                <td className="px-4 py-2">{item.plateNo}</td>
-                <td className="px-4 py-2">{item?.owner?.name || 'N/A'}</td>
-                <td className="px-4 py-2 relative">
-                  <button
-                    className="p-2 hover:bg-gray-200 rounded"
-                    onClick={() =>
-                      setOpenDropdownId(openDropdownId === item._id ? null : item._id)
-                    }
-                  >
-                    <BsThreeDotsVertical />
-                  </button>
-
-                  {openDropdownId === item._id && (
-                    <div
-                      ref={dropdownRef}
-                      className="absolute right-2 top-full mt-1 bg-white border rounded shadow-lg z-20 w-28"
-                    >
-                      <button
-                        onClick={() => openEditModal(item)}
-                        className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 w-full text-left"
-                      >
-                        <FaPen /> Edit
-                      </button>
-                      <button
-                        onClick={() => openDeleteDialog(item)}
-                        className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 w-full text-left text-red-600"
-                      >
-                        <FaTrash /> Delete
-                      </button>
-                    </div>
-                  )}
-                </td>
-              </tr>
+      <table className="min-w-full bg-white shadow-lg border rounded text-sm">
+        <thead className="bg-gray-100 text-gray-700">
+          <tr>
+            {['SR No.', 'Make', 'Model', 'Year', 'No Plate', 'Owner', 'Action'].map((heading, idx) => (
+              <th key={idx} className="px-4 py-2 text-left whitespace-nowrap">{heading}</th>
             ))}
-            {!loading && filtered.length === 0 && (
-              <tr>
-                <td colSpan={8} className='text-center text-red-600 py-4'>No results found</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+          </tr>
+        </thead>
+        <tbody>
+          {currentCars.map((item, idx) => (
+            <tr key={item._id} className="border-t hover:bg-gray-50 relative">
+              <td className="px-4 py-2 text-blue-600 font-semibold">{indexOfFirstCar + idx + 1}</td>
+              <td className="px-4 py-2">{item.make}</td>
+              <td className="px-4 py-2">{item.model}</td>
+              <td className="px-4 py-2">{item.year}</td>
+              <td className="px-4 py-2">{item.plateNo}</td>
+              <td className="px-4 py-2">{item?.owner?.name || 'N/A'}</td>
+              <td className="px-4 py-2 relative">
+                <button
+                  className="p-2 hover:bg-gray-200 rounded"
+                  onClick={() =>
+                    setOpenDropdownId(openDropdownId === item._id ? null : item._id)
+                  }
+                >
+                  <BsThreeDotsVertical />
+                </button>
+
+                {openDropdownId === item._id && (
+                  <div
+                    ref={dropdownRef}
+                    className="absolute right-2 top-full mt-1 bg-white border rounded shadow-lg z-20 w-28"
+                  >
+                    <button
+                      onClick={() => openEditModal(item)}
+                      className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 w-full text-left"
+                    >
+                      <FaPen /> Edit
+                    </button>
+                    <button
+                      onClick={() => openDeleteDialog(item)}
+                      className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 w-full text-left text-red-600"
+                    >
+                      <FaTrash /> Delete
+                    </button>
+                  </div>
+                )}
+              </td>
+            </tr>
+          ))}
+          {!loading && currentCars.length === 0 && (
+            <tr>
+              <td colSpan={8} className='text-center text-red-600 py-4'>No results found</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+
+      {/* Pagination Controls */}
+      {filtered.length > carsPerPage && (
+        <div className="flex justify-center items-center mt-4 gap-2 text-sm">
+          <button
+            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+            disabled={currentPage === 1}
+            className={`px-3 py-1 border rounded ${currentPage === 1 ? 'text-gray-400 cursor-not-allowed' : 'hover:bg-gray-100'}`}
+          >
+            Prev
+          </button>
+          {[...Array(totalPages)].map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentPage(index + 1)}
+              className={`px-3 py-1 border rounded ${currentPage === index + 1 ? 'bg-red-600 text-white' : 'hover:bg-gray-100'}`}
+            >
+              {index + 1}
+            </button>
+          ))}
+          <button
+            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+            disabled={currentPage === totalPages}
+            className={`px-3 py-1 border rounded ${currentPage === totalPages ? 'text-gray-400 cursor-not-allowed' : 'hover:bg-gray-100'}`}
+          >
+            Next
+          </button>
+        </div>
+      )}
 
       {/* Add/Edit Car Modal */}
       {showAddCar && (
