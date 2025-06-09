@@ -134,7 +134,7 @@ const BottomNavbar = () => {
                             <div className="flex flex-col lg:flex-row lg:justify-between">
                                 <div>
                                     <div className="checklist-container">
-                                        <p> Interior / Exterior</p>
+                                        <h2> Interior / Exterior</h2>
                                         <hr />
                                         {inspection.inspection1 === 'passed' ? (
                                             <div className="flex items-start gap-3 mb-5">
@@ -321,7 +321,7 @@ const BottomNavbar = () => {
                                     </div>
 
                                     <div className="checklist-container">
-                                        <p> Battery Perfomance</p>
+                                        <h2> Battery Perfomance</h2>
                                         <hr />
 
                                         {inspection.inspection10 === 'passed' ? (
@@ -368,7 +368,7 @@ const BottomNavbar = () => {
                                     </div>
 
                                     <div className="checklist-container">
-                                        <p> Under Hood</p>
+                                        <h2> Under Hood</h2>
                                         <hr />
 
                                         {inspection.inspection12 === 'passed' ? (
@@ -476,7 +476,7 @@ const BottomNavbar = () => {
                                     </div>
 
                                     <div className="checklist-container">
-                                        <p> Under Vehicle</p>
+                                        <h2> Under Vehicle</h2>
                                         <hr />
 
                                         {inspection.inspection17 === 'passed' ? (

@@ -40,7 +40,7 @@ const AddQuotation = ({ quotation, onSave, fetchQuotations }) => {
 
   useEffect(() => {
     if (selectedClient) {
-      axios.get(`${backendUrl}/api/user/get-client-cars?clientId=${selectedClient}`).then((res) => setCars(res.data.cars));
+      axios.get(`${backendUrl}/api/user/get-client-cars?clientId=${selectedClient._id}`).then((res) => setCars(res.data.cars));
     }
   }, [selectedClient]);
 
@@ -133,7 +133,7 @@ const AddQuotation = ({ quotation, onSave, fetchQuotations }) => {
           <label className="block font-medium mb-1">Client</label>
           <Select
             options={clients.map(client => ({ value: client._id, label: client.name }))}
-            value={clients.find(c => c._id === selectedClient) ? { value: selectedClient, label: clients.find(c => c._id === selectedClient)?.name } : null}
+            value={clients.find(c => c._id === selectedClient._id) ? { value: selectedClient._id, label: clients.find(c => c._id === selectedClient._id)?.name } : null}
             onChange={(selected) => setSelectedClient(selected?.value || '')}
             placeholder="Select client"
             isClearable
