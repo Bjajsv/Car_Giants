@@ -910,15 +910,15 @@ const BottomNavbar = () => {
                                         <hr />
 
 
-                                        {inspection.inspection32 > 3 ? (
+                                        {inspection.inspection32 === '' ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
                                                     <div className="font-medium text-lg">LF</div>
                                                     <input
-                                                        type="number"
-                                                        className="w-[40px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
-                                                        defaultValue={inspection.inspection32}
+                                                        type="text"
+                                                        className="w-[160px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
+                                                        defaultValue='No Abnormal Wear'
                                                         readOnly
                                                         aria-label="LF"
                                                     />
@@ -933,8 +933,8 @@ const BottomNavbar = () => {
                                                     <FaCircleExclamation className="h-[24px] w-[24px] text-red-500" />
                                                     <div className="font-medium text-lg">LF</div>
                                                     <input
-                                                        type="number"
-                                                        className="w-[40px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
+                                                        type="text"
+                                                        className="w-[140px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
                                                         defaultValue={inspection.inspection32}
                                                         readOnly
                                                         aria-label="LF"
@@ -945,15 +945,15 @@ const BottomNavbar = () => {
 
                                         }
 
-                                        {inspection.inspection33 > 3 ? (
+                                        {inspection.inspection33 === '' ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
                                                     <div className="font-medium text-lg">RF</div>
                                                     <input
-                                                        type="number"
-                                                        className="w-[40px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
-                                                        defaultValue={inspection.inspection32}
+                                                        type="text"
+                                                        className="w-[160px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
+                                                        defaultValue='No Abnormal Wear'
                                                         readOnly
                                                         aria-label="LF"
                                                     />
@@ -968,8 +968,8 @@ const BottomNavbar = () => {
                                                     <FaCircleExclamation className="h-[24px] w-[24px] text-red-500" />
                                                     <div className="font-medium text-lg">RF</div>
                                                     <input
-                                                        type="number"
-                                                        className="w-[40px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
+                                                        type="text"
+                                                        className="w-[140px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
                                                         defaultValue={inspection.inspection32}
                                                         readOnly
                                                         aria-label="LF"
@@ -980,15 +980,15 @@ const BottomNavbar = () => {
 
                                         }
 
-                                        {inspection.inspection34 > 3 ? (
+                                        {inspection.inspection34 === '' ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
                                                     <div className="font-medium text-lg">LR</div>
                                                     <input
-                                                        type="number"
-                                                        className="w-[40px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
-                                                        defaultValue={inspection.inspection34}
+                                                        type="text"
+                                                        className="w-[160px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
+                                                        defaultValue='No Abnormal Wear'
                                                         readOnly
                                                         aria-label="LF"
                                                     />
@@ -1003,8 +1003,8 @@ const BottomNavbar = () => {
                                                     <FaCircleExclamation className="h-[24px] w-[24px] text-red-500" />
                                                     <div className="font-medium text-lg">LR</div>
                                                     <input
-                                                        type="number"
-                                                        className="w-[40px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
+                                                        type="text"
+                                                        className="w-[140px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
                                                         defaultValue={inspection.inspection34}
                                                         readOnly
                                                         aria-label="LF"
@@ -1015,15 +1015,15 @@ const BottomNavbar = () => {
 
                                         }
 
-                                        {inspection.inspection35 > 3 ? (
+                                        {inspection.inspection35 === '' ? (
                                             <div className="flex flex-col items-start mb-[1.2rem]">
                                                 <div className="flex justify-between  gap-3">
                                                     <FaRegCheckSquare className="text-green-600 text-[1.3rem] mt-[3px]" />
                                                     <div className="font-medium text-lg">RR</div>
                                                     <input
-                                                        type="number"
-                                                        className="w-[40px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
-                                                        defaultValue={inspection.inspection35}
+                                                        type="text"
+                                                        className="w-[160px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
+                                                        defaultValue='No Abnormal Wear'
                                                         readOnly
                                                         aria-label="LF"
                                                     />
@@ -1038,8 +1038,8 @@ const BottomNavbar = () => {
                                                     <FaCircleExclamation className="h-[24px] w-[24px] text-red-500" />
                                                     <div className="font-medium text-lg">RR</div>
                                                     <input
-                                                        type="number"
-                                                        className="w-[40px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
+                                                        type="text"
+                                                        className="w-[140px] border-0 border-b-[1.5px] border-b-[#999] bg-transparent text-center text-lg text-black outline-none"
                                                         defaultValue={inspection.inspection35}
                                                         readOnly
                                                         aria-label="LF"

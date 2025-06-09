@@ -27,6 +27,15 @@ const textFields = [
   'LF Brake Lining (mm)', 'RF Brake Lining (mm)', 'LR Brake Lining (mm)', 'RR Brake Lining (mm)'
 ];
 
+const wearPatternOptions = [
+  { value: 'Toe Wear', label: 'Toe Wear' },
+  { value: 'Center Wear', label: 'Center Wear' },
+  { value: 'Outer Wear', label: 'Outer Wear' },
+  { value: 'Camber Wear', label: 'Camber Wear' },
+  { value: 'Patch Wear', label: 'Patch Wear' },
+  { value: 'Cup Wear', label: 'Cup Wear' }
+];
+
 const AddInspection = ({ editing = false, inspection = null, onClose }) => {
   const [radios, setRadios] = useState(radioItems.map(() => 'passed'));
   const [texts, setTexts] = useState(textFields.map(() => ''));
@@ -37,9 +46,6 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
   const { backendUrl } = useContext(AdminContext);
   const { dToken } = useContext(UserContext);
 
-
-
-  // Fetch cars 
   useEffect(() => {
     const fetchCars = async () => {
       try {
@@ -54,29 +60,22 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
     fetchCars();
   }, [backendUrl]);
 
-  // Prefill form fields if editing
   useEffect(() => {
-  if (editing && inspection) {
-    // Prefill radios from inspection1 to inspection24
-    const newRadios = radioItems.map((_, i) => inspection[`inspection${i + 1}`] || 'passed');
+    if (editing && inspection) {
+      const newRadios = radioItems.map((_, i) => inspection[`inspection${i + 1}`] || 'passed');
+      const newTexts = textFields.map((_, i) => inspection[`inspection${i + 25}`] || '');
+      setRadios(newRadios);
+      setTexts(newTexts);
+      setSelectedCarId(inspection.car?._id || '');
+      setVideoFile(null);
+    } else {
+      setRadios(radioItems.map(() => 'passed'));
+      setTexts(textFields.map(() => ''));
+      setSelectedCarId('');
+      setVideoFile(null);
+    }
+  }, [editing, inspection]);
 
-    // Prefill texts from inspection25 to inspection39
-    const newTexts = textFields.map((_, i) => inspection[`inspection${i + 25}`] || '');
-
-    setRadios(newRadios);
-    setTexts(newTexts);
-    setSelectedCarId(inspection.car?._id || '');
-    setVideoFile(null); // file inputs cannot be prefilled
-  } else {
-    setRadios(radioItems.map(() => 'passed'));
-    setTexts(textFields.map(() => ''));
-    setSelectedCarId('');
-    setVideoFile(null);
-  }
-}, [editing, inspection]);
-
-
-  // Prefill selected car id after cars load
   useEffect(() => {
     if (editing && inspection?.car && cars.length > 0) {
       const carId = typeof inspection.car === 'object' ? inspection.car._id : inspection.car;
@@ -175,14 +174,10 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
                 value: car._id,
                 label: `${car.make} ${car.model} ${car.plateNo}`,
               }))}
-              value={
-                cars
-                  .map((car) => ({
-                    value: car._id,
-                    label: `${car.make} ${car.model} ${car.plateNo}`,
-                  }))
-                  .find((option) => option.value === selectedCarId) || null
-              }
+              value={cars.map((car) => ({
+                value: car._id,
+                label: `${car.make} ${car.model} ${car.plateNo}`,
+              })).find((option) => option.value === selectedCarId) || null}
               onChange={(selected) => setSelectedCarId(selected ? selected.value : '')}
               placeholder="-- Choose a Car --"
               isClearable
@@ -217,13 +212,27 @@ const AddInspection = ({ editing = false, inspection = null, onClose }) => {
                 {section.fields.map((label, i) => (
                   <div key={i + section.offset} className="flex flex-col">
                     <label className="text-gray-700 mb-1">{label}</label>
-                    <input
-                      type="text"
-                      value={texts[i + section.offset]}
-                      onChange={(e) => handleTextChange(i + section.offset, e)}
-                      className="border rounded px-3 py-2 w-full"
-                      placeholder={label}
-                    />
+                    {section.title === 'Abnormal Wear Pattern' ? (
+                      <Select
+                        options={wearPatternOptions}
+                        isClearable
+                        placeholder="Select wear pattern"
+                        value={wearPatternOptions.find(opt => opt.value === texts[i + section.offset]) || null}
+                        onChange={(selected) => {
+                          const updated = [...texts];
+                          updated[i + section.offset] = selected ? selected.value : '';
+                          setTexts(updated);
+                        }}
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={texts[i + section.offset]}
+                        onChange={(e) => handleTextChange(i + section.offset, e)}
+                        className="border rounded px-3 py-2 w-full"
+                        placeholder={label}
+                      />
+                    )}
                   </div>
                 ))}
               </div>
