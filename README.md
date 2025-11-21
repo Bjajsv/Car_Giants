@@ -164,6 +164,32 @@ Frontend (Vercel)
 - Set build command: `npm run build`
 - Output directory: `dist`
 
+## 🚀 Live Demo
+
+Car Giants is now live and fully functional!**
+
+🔗 Admin Dashboard**: [https://admin.automovit.co.ke](https://admin.automovit.co.ke)
+
+Default Admin Login (for demo/testing):
+  Email : `admin@automovit.co.ke`
+  Password  : `admin123`
+
+> ⚠️ Note: This is a production deployment for AutoMovit Kenya – a real vehicle reconditioning company in Nairobi.  
+> Please use it respectfully (no spam, no deleting data). Feel free to explore, create test inspections, upload photos, and see the full workflow in action!
+
+### Quick Tour Links (once logged in)
+- Dashboard Overview → `/dashboard`
+- Today's Inspections → `/inspections/today`
+- Start New Inspection → `/inspections/new`
+- All Quotations → `/quotations`
+- Clients & Cars → `/clients` / `/cars`
+
+### Mobile-Friendly Inspector View
+The platform works perfectly on tablets and phones — ideal for technicians on the workshop floor.
+
+⭐ **Star this repo if you like it** — and feel free to deploy your own branded version!
+
+
 🤝 Contributing
 
 Contributions are welcome! Feel free to:
