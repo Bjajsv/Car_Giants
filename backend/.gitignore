@@ -1,1 +1,35 @@
-/node_modules
+# Dependencies
+node_modules/
+admin/node_modules/
+
+# Build outputs
+admin/dist/
+admin/.vite/
+dist/
+
+# Environment variables (NEVER commit real secrets!)
+.env
+.env.local
+.env.production
+backend/.env
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.sublime-*
+
+# MongoDB / Cloudinary dumps
+*.dump
+dump/
+
+# Temporary files
+.tmp
+.temp
